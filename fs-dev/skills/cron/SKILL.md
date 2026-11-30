@@ -23,7 +23,7 @@ fsmaker cron
 fsmaker cronjob -n --name=LimpiarLogs
 ```
 
-Las opciones son de las versiones de fsmaker posteriores a la 2.3.0; si `fsmaker <comando> --help` no las muestra, la instalada solo funciona preguntando y debes crear los archivos a mano. Detalle en la skill `fs-dev:fsmaker`.
+Las opciones existen desde fsmaker 2.4; si `fsmaker <comando> --help` no las muestra, la instalada solo funciona preguntando y debes crear los archivos a mano. Detalle en la skill `fs-dev:fsmaker`.
 
 ---
 

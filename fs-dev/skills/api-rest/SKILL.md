@@ -174,7 +174,7 @@ Todos los documentos están en [`../../references/docs/`](../../references/docs/
 fsmaker api -n --name=CreateMultiInvoices --endpoint=/api/3/create-multi-invoices
 ```
 
-Desde la carpeta del plugin, crea el controlador en `Controller/` y registra la ruta y el recurso en `Init.php`. Las opciones son de las versiones de fsmaker posteriores a la 2.3.0; si `fsmaker <comando> --help` no las muestra, la instalada solo funciona preguntando y debes crear los archivos a mano. Detalle en la skill `fs-dev:fsmaker`.
+Desde la carpeta del plugin, crea el controlador en `Controller/` y registra la ruta y el recurso en `Init.php`. Las opciones existen desde fsmaker 2.4; si `fsmaker <comando> --help` no las muestra, la instalada solo funciona preguntando y debes crear los archivos a mano. Detalle en la skill `fs-dev:fsmaker`.
 
 ### Manualmente: paso 1, registrar la ruta en Init.php
 

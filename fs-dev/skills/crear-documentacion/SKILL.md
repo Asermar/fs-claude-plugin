@@ -173,6 +173,6 @@ bajarla o subirla a la forja, `fs-dev:sincronizar-forja`. No hagas commits.
 
 ## Alternativa con fsmaker
 
-Las versiones de fsmaker que incluyen el comando `docs` (compruébalo con `fsmaker list`) crean la misma estructura
-desde la carpeta del plugin o del core con `fsmaker docs`, y `fsmaker plugin` la incluye al crear un plugin. fsmaker
+Desde fsmaker 2.4 (compruébalo con `fsmaker --version`), `fsmaker docs` crea la misma estructura
+desde la carpeta del plugin o del core, y `fsmaker plugin` la incluye al crear un plugin. fsmaker
 no fusiona un `.gitignore` existente: para eso usa el script.

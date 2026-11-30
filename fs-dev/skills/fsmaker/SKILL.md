@@ -17,7 +17,7 @@ fsmaker list
 fsmaker model --help
 ```
 
-La tabla siguiente corresponde a fsmaker 2.3.0:
+La tabla siguiente corresponde a fsmaker 2.4:
 
 | Comando | Descripción |
 |---------|-------------|
@@ -41,18 +41,18 @@ La tabla siguiente corresponde a fsmaker 2.3.0:
 | `github-action` | Gestiona archivos de GitHub Actions para el plugin |
 | `github-run` | Ejecuta un workflow de GitHub Actions con `gh workflow run` |
 | `gitignore` | Crea un archivo .gitignore para FacturaScripts |
-| `docs` | Crea o completa la estructura de documentación (`Doc/`, `AGENTS.md` y `CLAUDE.md`); solo en versiones posteriores a la 2.3.0 |
+| `docs` | Crea o completa la estructura de documentación (`Doc/`, `AGENTS.md` y `CLAUDE.md`); desde la 2.4 |
 | `zip` | Genera un archivo ZIP del plugin actual |
 
 ---
 
 ## Uso desde un agente: sin preguntas
 
-Un agente no tiene terminal interactiva, así que **no puede responder a las preguntas de fsmaker**. Las versiones posteriores a la 2.3.0 aceptan todos los datos como opciones:
+Un agente no tiene terminal interactiva, así que **no puede responder a las preguntas de fsmaker**. Desde fsmaker 2.4, todos los comandos aceptan sus datos como opciones:
 
 - Pasa siempre los datos como opciones y añade `-n` (`--no-interaction`). Sin terminal, fsmaker ya no pregunta nada, pero `-n` lo garantiza también en Windows, donde no se detecta.
 - Si falta un dato obligatorio o alguno no es válido, fsmaker termina con código 1, indica la opción que falta y **no crea nada**. Corrige la opción y repite.
-- Antes de usar un comando, mira `fsmaker <comando> --help`. Si no aparecen las opciones de esta skill (`--name`, `--fields`...), la versión instalada es la 2.3.0 o anterior y solo funciona preguntando: crea los archivos a mano siguiendo la skill correspondiente, o pide al usuario que ejecute fsmaker en su terminal o que lo actualice (`composer global update facturascripts/fsmaker`).
+- Antes de usar un comando, mira `fsmaker <comando> --help`. Si no aparecen las opciones de esta skill (`--name`, `--fields`...), la versión instalada es anterior a la 2.4 y solo funciona preguntando: crea los archivos a mano siguiendo la skill correspondiente, o pide al usuario que ejecute fsmaker en su terminal o que lo actualice (`composer global update facturascripts/fsmaker`).
 - Revisa siempre los archivos generados: son plantillas base.
 
 ### Opciones de cada comando
@@ -103,7 +103,7 @@ Todos se ejecutan desde la raíz del plugin, salvo `plugin`, que se ejecuta en l
 fsmaker plugin -n --name=MiPlugin
 ```
 
-Crea la carpeta `MiPlugin/` con su estructura, `facturascripts.ini`, `Init.php`, `Cron.php`, traducciones y, en las versiones con el comando `docs`, la estructura de documentación. La descripción y la versión mínima se editan después en `facturascripts.ini`. Para completar la documentación de un plugin existente, usa la skill `fs-dev:crear-documentacion`.
+Crea la carpeta `MiPlugin/` con su estructura, `facturascripts.ini`, `Init.php`, `Cron.php`, traducciones y, desde la 2.4, la estructura de documentación. La descripción y la versión mínima se editan después en `facturascripts.ini`. Para completar la documentación de un plugin existente, usa la skill `fs-dev:crear-documentacion`.
 
 ### Crear modelo + tabla XML (+ controladores)
 
@@ -214,7 +214,7 @@ fsmaker zip            # genera el ZIP del plugin listo para distribuir
 | Test nuevo | Usar `fsmaker test` — preconfigura el namespace y clase |
 | Añadir columnas/lógica al modelo generado | Editar manualmente el archivo generado |
 | Extensiones complejas | `fsmaker extension` genera la base; completar a mano |
-| fsmaker 2.3.0 o anterior desde un agente | Crear los archivos a mano: esas versiones solo funcionan preguntando |
+| fsmaker anterior a la 2.4 desde un agente | Crear los archivos a mano: esas versiones solo funcionan preguntando |
 
 ---
 

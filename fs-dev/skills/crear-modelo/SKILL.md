@@ -17,7 +17,7 @@ fsmaker model -n --name=Proyecto --table=proyectos --default-fields \
   --list-controller --edit-controller --menu=sales
 ```
 
-Genera la clase PHP y el XML de tabla y, con `--list-controller` y `--edit-controller`, los controladores y sus XMLView. `--fields` usa el formato `nombre:tipo[(longitud)][!][*]` (`!` obligatorio, `*` clave primaria) y `--default-fields` añade `id`, `creation_date`, `last_update`, `nick`, `last_nick` y `name`. Las opciones son de las versiones de fsmaker posteriores a la 2.3.0; si `fsmaker <comando> --help` no las muestra, la instalada solo funciona preguntando y debes crear los archivos a mano. Detalle en la skill `fs-dev:fsmaker`. Los pasos siguientes explican la estructura en detalle para cuando necesites ajustar o crear los archivos manualmente.
+Genera la clase PHP y el XML de tabla y, con `--list-controller` y `--edit-controller`, los controladores y sus XMLView. `--fields` usa el formato `nombre:tipo[(longitud)][!][*]` (`!` obligatorio, `*` clave primaria) y `--default-fields` añade `id`, `creation_date`, `last_update`, `nick`, `last_nick` y `name`. Las opciones existen desde fsmaker 2.4; si `fsmaker <comando> --help` no las muestra, la instalada solo funciona preguntando y debes crear los archivos a mano. Detalle en la skill `fs-dev:fsmaker`. Los pasos siguientes explican la estructura en detalle para cuando necesites ajustar o crear los archivos manualmente.
 
 ## Paso 1: Información necesaria
 

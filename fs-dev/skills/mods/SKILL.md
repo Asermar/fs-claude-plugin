@@ -44,7 +44,7 @@ Usa una clase distinta para la cabecera y otra para el pie. El core ejecuta `app
 fsmaker mod -n --type=SalesLineHTML
 ```
 
-`--type` admite `Calculator`, `SalesHeaderHTML`, `PurchasesHeaderHTML`, `SalesLineHTML`, `PurchasesLineHTML`, `SalesFooterHTML` y `PurchasesFooterHTML`. Genera el archivo base en `Mod/` y lo registra en `Init.php`. Las opciones son de las versiones de fsmaker posteriores a la 2.3.0; si `fsmaker <comando> --help` no las muestra, la instalada solo funciona preguntando y debes crear los archivos a mano. Detalle en la skill `fs-dev:fsmaker`.
+`--type` admite `Calculator`, `SalesHeaderHTML`, `PurchasesHeaderHTML`, `SalesLineHTML`, `PurchasesLineHTML`, `SalesFooterHTML` y `PurchasesFooterHTML`. Genera el archivo base en `Mod/` y lo registra en `Init.php`. Las opciones existen desde fsmaker 2.4; si `fsmaker <comando> --help` no las muestra, la instalada solo funciona preguntando y debes crear los archivos a mano. Detalle en la skill `fs-dev:fsmaker`.
 
 ## Estructura de archivos
 

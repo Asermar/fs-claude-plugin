@@ -15,7 +15,7 @@ Antes de crear los archivos a mano, considera usar la herramienta CLI. Desde la 
 fsmaker plugin -n --name=MiPlugin
 ```
 
-fsmaker genera toda la estructura de carpetas y archivos automáticamente; la descripción y la versión mínima se ajustan después en `facturascripts.ini` (Pasos 1 y 3). Las opciones son de las versiones de fsmaker posteriores a la 2.3.0; si `fsmaker <comando> --help` no las muestra, la instalada solo funciona preguntando y debes crear los archivos a mano. Detalle en la skill `fs-dev:fsmaker`. Las versiones con el comando `docs` incluyen también la estructura de documentación; si la instalada no lo tiene (`fsmaker list`), complétala después con el Paso 5. Los pasos siguientes explican la estructura y el contenido en detalle para cuando necesites crearlos o modificarlos manualmente.
+fsmaker genera toda la estructura de carpetas y archivos automáticamente; la descripción y la versión mínima se ajustan después en `facturascripts.ini` (Pasos 1 y 3). Las opciones existen desde fsmaker 2.4; si `fsmaker <comando> --help` no las muestra, la instalada solo funciona preguntando y debes crear los archivos a mano. Detalle en la skill `fs-dev:fsmaker`. Desde fsmaker 2.4 incluye también la estructura de documentación; con una versión anterior, complétala después con el Paso 5. Los pasos siguientes explican la estructura y el contenido en detalle para cuando necesites crearlos o modificarlos manualmente.
 
 ## Paso 1: Obtener información del plugin
 

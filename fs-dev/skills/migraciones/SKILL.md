@@ -25,7 +25,7 @@ Documento de referencia: `../../references/docs/migraciones-de-tablas.md`.
 fsmaker migration -n --name=FixTablaUsuarios
 ```
 
-Genera un archivo base en `Migration/` listo para completar y lo registra en `Init::update()`. Las opciones son de las versiones de fsmaker posteriores a la 2.3.0; si `fsmaker <comando> --help` no las muestra, la instalada solo funciona preguntando y debes crear los archivos a mano. Detalle en la skill `fs-dev:fsmaker`.
+Genera un archivo base en `Migration/` listo para completar y lo registra en `Init::update()`. Las opciones existen desde fsmaker 2.4; si `fsmaker <comando> --help` no las muestra, la instalada solo funciona preguntando y debes crear los archivos a mano. Detalle en la skill `fs-dev:fsmaker`.
 
 ## Paso 1: Crear la clase de migración
 

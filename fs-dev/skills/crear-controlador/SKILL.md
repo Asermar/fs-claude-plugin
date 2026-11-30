@@ -17,7 +17,7 @@ fsmaker controller -n --type=list --name=Proyecto --fields="id:serial,nombre:str
 fsmaker controller -n --type=edit --name=Proyecto --fields="id:serial,nombre:string(100)!" --menu=sales
 ```
 
-Genera el PHP y, en `list` y `edit` (donde `--name` es el modelo), el XMLView con los campos de `--fields`. Las opciones son de las versiones de fsmaker posteriores a la 2.3.0; si `fsmaker <comando> --help` no las muestra, la instalada solo funciona preguntando y debes crear los archivos a mano. Detalle en la skill `fs-dev:fsmaker`. Los apartados siguientes sirven para crearlos o ajustarlos a mano.
+Genera el PHP y, en `list` y `edit` (donde `--name` es el modelo), el XMLView con los campos de `--fields`. Las opciones existen desde fsmaker 2.4; si `fsmaker <comando> --help` no las muestra, la instalada solo funciona preguntando y debes crear los archivos a mano. Detalle en la skill `fs-dev:fsmaker`. Los apartados siguientes sirven para crearlos o ajustarlos a mano.
 
 ## Tipos de controlador
 
