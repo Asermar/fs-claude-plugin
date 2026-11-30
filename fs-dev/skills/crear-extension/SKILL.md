@@ -9,11 +9,17 @@ Las extensiones añaden o modifican funcionalidad de clases del core o de otros 
 
 ## Atajo con fsmaker
 
+Desde la raíz del plugin, sin preguntas:
+
 ```bash
-fsmaker extension
+fsmaker extension -n --type=table --name=clientes --fields="alias:string(50),vip:boolean"
+fsmaker extension -n --type=xmlview --name=EditCliente --fields="alias:string(50),vip:boolean"
+fsmaker extension -n --type=model --name=Cliente
+fsmaker extension -n --type=controller --name=EditCliente
+fsmaker extension -n --type=view --name=MiExtension
 ```
 
-fsmaker pregunta el tipo (tabla, modelo, controlador, XMLView o vista) y el nombre, y genera el archivo base. Los apartados siguientes sirven para completarlo o crearlo a mano.
+Genera el archivo base y, en las de modelo y controlador, la carga en `Init.php`. En `--fields` no se admite `serial` ni `*`: la tabla ya tiene clave primaria. Las opciones son de las versiones de fsmaker posteriores a la 2.3.0; si `fsmaker <comando> --help` no las muestra, la instalada solo funciona preguntando y debes crear los archivos a mano. Detalle en la skill `fs-dev:fsmaker`. Los apartados siguientes sirven para completarlo o crearlo a mano.
 
 ## Extensión de modelo
 

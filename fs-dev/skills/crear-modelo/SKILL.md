@@ -9,13 +9,15 @@ Cuando el usuario pida crear un modelo, genera los dos archivos necesarios: la *
 
 ## Atajo con fsmaker
 
-Antes de crear los archivos a mano, considera usar la herramienta CLI:
+Antes de crear los archivos a mano, considera usar la herramienta CLI. Desde la raíz del plugin, sin preguntas:
 
 ```bash
-fsmaker model
+fsmaker model -n --name=Proyecto --table=proyectos --default-fields \
+  --fields="nombre:string(100)!,presupuesto:float,fechainicio:date" \
+  --list-controller --edit-controller --menu=sales
 ```
 
-fsmaker solicita el nombre del modelo, nombre de la tabla y las columnas, y genera automáticamente la clase PHP y el XML de tabla. Los pasos siguientes explican la estructura en detalle para cuando necesites ajustar o crear los archivos manualmente.
+Genera la clase PHP y el XML de tabla y, con `--list-controller` y `--edit-controller`, los controladores y sus XMLView. `--fields` usa el formato `nombre:tipo[(longitud)][!][*]` (`!` obligatorio, `*` clave primaria) y `--default-fields` añade `id`, `creation_date`, `last_update`, `nick`, `last_nick` y `name`. Las opciones son de las versiones de fsmaker posteriores a la 2.3.0; si `fsmaker <comando> --help` no las muestra, la instalada solo funciona preguntando y debes crear los archivos a mano. Detalle en la skill `fs-dev:fsmaker`. Los pasos siguientes explican la estructura en detalle para cuando necesites ajustar o crear los archivos manualmente.
 
 ## Paso 1: Información necesaria
 

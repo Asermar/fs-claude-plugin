@@ -19,9 +19,11 @@ Nada de esto se ejecuta si el cron de FacturaScripts no está configurado en el 
 # Crear el archivo Cron.php base del plugin
 fsmaker cron
 
-# Crear un nuevo CronJob y registrarlo en Cron.php
-fsmaker cronjob
+# Crear un nuevo CronJob y registrarlo en Cron.php (crea Cron.php si no existe)
+fsmaker cronjob -n --name=LimpiarLogs
 ```
+
+Las opciones son de las versiones de fsmaker posteriores a la 2.3.0; si `fsmaker <comando> --help` no las muestra, la instalada solo funciona preguntando y debes crear los archivos a mano. Detalle en la skill `fs-dev:fsmaker`.
 
 ---
 

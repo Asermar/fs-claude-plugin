@@ -345,7 +345,7 @@ class MiModeloTest extends TestCase
 }
 ```
 
-`fsmaker test` crea el archivo de test; `fsmaker run-tests ../..` los ejecuta desde la carpeta del plugin (`testeo-de-plugins.md`). Desde la raíz del core también están `composer test`, `composer phpstan` y `composer cs-check`.
+`fsmaker test -n --name=NombreTest` crea el archivo de test; `fsmaker run-tests ../..` los ejecuta desde la carpeta del plugin (`testeo-de-plugins.md`). Desde la raíz del core también están `composer test`, `composer phpstan` y `composer cs-check`.
 
 ## Skills relacionadas
 

@@ -41,10 +41,10 @@ Usa una clase distinta para la cabecera y otra para el pie. El core ejecuta `app
 ## Generar con fsmaker
 
 ```bash
-fsmaker mod
+fsmaker mod -n --type=SalesLineHTML
 ```
 
-fsmaker pregunta el tipo de mod (Calculator, cabecera, líneas o pie) y genera el archivo base en `Mod/`.
+`--type` admite `Calculator`, `SalesHeaderHTML`, `PurchasesHeaderHTML`, `SalesLineHTML`, `PurchasesLineHTML`, `SalesFooterHTML` y `PurchasesFooterHTML`. Genera el archivo base en `Mod/` y lo registra en `Init.php`. Las opciones son de las versiones de fsmaker posteriores a la 2.3.0; si `fsmaker <comando> --help` no las muestra, la instalada solo funciona preguntando y debes crear los archivos a mano. Detalle en la skill `fs-dev:fsmaker`.
 
 ## Estructura de archivos
 

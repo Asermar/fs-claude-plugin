@@ -72,7 +72,7 @@ Las skills se activan solas cuando la petición encaja con su descripción. Para
 | `fs-dev:testing-expert` | Tests PHPUnit, PHPStan, CS-Check, depuración y control de calidad |
 | `fs-dev:depurar-y-testear` | Guía para depurar con modo debug (FS_DEBUG), logs con Tools::log() y PHPUnit |
 | `fs-dev:verificar-min-version` | Audita un plugin: si cumple el `min_version` de su `facturascripts.ini` y qué comportamientos sensibles para la seguridad tiene |
-| `fs-dev:fsmaker` | Usa la herramienta CLI `fsmaker` para generar estructuras automáticamente |
+| `fs-dev:fsmaker` | Usa la herramienta CLI `fsmaker` para generar estructuras automáticamente, también sin preguntas (`-n` y opciones) |
 
 ### Git y colaboración
 

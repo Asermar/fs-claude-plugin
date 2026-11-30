@@ -10,10 +10,10 @@ Las vistas Twig son archivos `.html.twig` en la carpeta `View/` del plugin. Se b
 ## Atajo con fsmaker
 
 ```bash
-fsmaker view
+fsmaker view -n --name=MiVista
 ```
 
-fsmaker pide el nombre de la vista y genera el archivo en `View/` con la herencia correcta.
+Genera `View/MiVista.html.twig` con la herencia correcta. Las opciones son de las versiones de fsmaker posteriores a la 2.3.0; si `fsmaker <comando> --help` no las muestra, la instalada solo funciona preguntando y debes crear los archivos a mano. Detalle en la skill `fs-dev:fsmaker`.
 
 ---
 

@@ -18,8 +18,11 @@ La cola de trabajos se compone de **eventos** y **workers**:
 Para generar automáticamente la clase Worker y registrarla en `Init.php`:
 
 ```bash
-fsmaker worker
+fsmaker worker -n --name=AvisoFactura --events=insert,update --model=FacturaCliente
+fsmaker worker -n --name=Sincronizar --event=MiPlugin.Sincronizar
 ```
+
+`--events` admite `insert`, `update`, `save`, `delete` y `all` (`Model.<modelo>.*`) y requiere `--model`; `--event` registra un evento personalizado. Las opciones son de las versiones de fsmaker posteriores a la 2.3.0; si `fsmaker <comando> --help` no las muestra, la instalada solo funciona preguntando y debes crear los archivos a mano. Detalle en la skill `fs-dev:fsmaker`.
 
 ---
 

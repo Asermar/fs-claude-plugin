@@ -84,7 +84,7 @@ DELETE /api/3/divisas/123
 
 ### Endpoints personalizados
 
-`fsmaker api` genera el esqueleto: pide el nombre del controlador y la ruta `/api/3/...`, crea el controlador y registra la ruta en `Init.php`. Manualmente:
+`fsmaker api -n --name=NombreControlador --endpoint=/api/3/mi-endpoint` genera el esqueleto: crea el controlador y registra la ruta en `Init.php` (opciones disponibles en las versiones de fsmaker posteriores a la 2.3.0; detalle en la skill `fs-dev:fsmaker`). Manualmente:
 
 #### Paso 1: registrar la ruta en Init.php
 
