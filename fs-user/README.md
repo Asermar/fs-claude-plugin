@@ -36,6 +36,10 @@ En Claude Code invoca una skill con `/fs-user:<nombre>`, por ejemplo `/fs-user:a
 | `fs-user:rentabilidad` | Márgenes por cliente, producto y familia, y facturas vendidas por debajo de coste |
 | `fs-user:salud-inventario` | Valoración del stock, stock muerto, sobrestock, rotación y productos sin ventas |
 | `fs-user:retencion-clientes` | Clientes perdidos, inactivos, nuevos frente a recurrentes, frecuencia de compra, valor y riesgo de crédito |
+| `fs-user:riesgo-credito` | Uso del límite de riesgo de cada cliente, clientes que lo superan o no lo tienen, deuda vencida y días medios de cobro |
+| `fs-user:analizar-compras` | Compras de un ejercicio por proveedor y familia, concentración de proveedores, evolución mensual y deuda pendiente |
+| `fs-user:ventas-por-canal` | Ventas y margen de un ejercicio por comercial, zona, serie, forma de pago, almacén y fabricante |
+| `fs-user:evolucion-facturacion` | Facturación y beneficio mes a mes, global o de un cliente, frente a las compras y al año anterior |
 | `fs-user:impuestos-trimestre` | Modelos fiscales de un trimestre o del año (303/390, 111/190, 115/180, 130, 347, 349 y 369) con las cifras de sus plugins, o el IVA orientativo desde las facturas |
 | `fs-user:informe-contable` | Pérdidas y ganancias y balance de situación abreviados de un ejercicio, con comparativa y ratios |
 | `fs-user:crear-informe` | Informe a medida: ventas por familia, agente o serie, clientes, compras, inventario, tesorería o documentos pendientes |
