@@ -164,9 +164,9 @@ El plugin ejecuta un hook `PostToolUse` secuencial tras cada escritura o edició
 Todos los hooks son scripts de Python 3 y cada uno se declara con dos comandos en `hooks/hooks.json`:
 
 - `command`: `sh "${CLAUDE_PLUGIN_ROOT}/scripts/run-python.sh" "<script>.py"`. Lo usan Claude Code en los tres sistemas (en Windows lo ejecuta con Git Bash) y Codex en Linux y macOS. `run-python.sh` busca `python3` o `python` en Linux y macOS, y `py -3`, `python` o `python3` en Windows, porque allí `python3` suele ser el alias de la Microsoft Store.
-- `commandWindows`: `py -3 "<script>.py" || python "<script>.py"`. Lo usa Codex en Windows, que ejecuta los hooks con `cmd.exe`; Claude Code lo ignora.
+- `commandWindows`: `py -3 "<script>.py"`. Lo usa Codex en Windows, que ejecuta los hooks con el shell de la sesión (normalmente Windows PowerShell 5.1) o, si no lo hay, con `cmd.exe`; Claude Code lo ignora. Es una única llamada sin `||` ni otros operadores para que valga en los dos shells.
 
-Requisitos en Windows: Python 3 (de python.org, con el lanzador `py`, o de la Microsoft Store) y, para Claude Code, Git for Windows, que aporta Git Bash. Sin Git Bash, Claude Code ejecuta los hooks con PowerShell y no funcionan.
+Requisitos en Windows: Python 3 con el lanzador `py` para Codex (lo instalan el instalador de python.org y el Python Install Manager) y, para Claude Code, Git for Windows, que aporta Git Bash. Sin Git Bash, Claude Code ejecuta los hooks con PowerShell y no funcionan.
 
 Los scripts leen y escriben en UTF-8 aunque Windows use otra página de códigos en las tuberías, y no dependen de `bash`, `fcntl` ni de los permisos POSIX.
 

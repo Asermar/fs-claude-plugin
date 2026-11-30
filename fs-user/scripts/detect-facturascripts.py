@@ -11,8 +11,8 @@ Si la detecta, imprime en stdout el contexto que el host añade a la sesión
 para que use automáticamente las skills del plugin fs-user.
 
 Sustituye al antiguo ``detect-facturascripts.sh``, que necesitaba bash: en
-Windows, Codex ejecuta los hooks con ``cmd.exe``, y ``bash`` puede no existir o
-ser el de WSL.
+Windows, Codex ejecuta los hooks con el shell de la sesión (normalmente
+Windows PowerShell) o con ``cmd.exe``, y ``bash`` puede no existir o ser el de WSL.
 
 Código de salida: siempre 0. Un error nunca bloquea el inicio de la sesión.
 

@@ -6,8 +6,10 @@ sistema operativo y ejecutan los comandos tal y como lo hacen los hosts:
 - ``command``: Claude Code (con ``sh -c`` en Linux y macOS y Git Bash en
   Windows) y Codex en Linux y macOS. ``${CLAUDE_PLUGIN_ROOT}`` llega con
   barras ``/``.
-- ``commandWindows``: Codex en Windows, con ``cmd.exe /C`` y la ruta del plugin
-  con barras invertidas.
+- ``commandWindows``: Codex en Windows, con el shell de la sesión (normalmente
+  Windows PowerShell 5.1) o, si no lo hay, con ``cmd.exe /C``, y la ruta del
+  plugin con barras invertidas. Por eso debe ser una única llamada sin
+  operadores de shell como ``||``, que Windows PowerShell 5.1 no entiende.
 
 @author Esteban Sánchez Martínez <esteban@factura.city>
 """
@@ -28,6 +30,9 @@ from plataforma import entorno_con_home
 REPO_ROOT = Path(__file__).parents[2]
 PLUGINS = ('fs-dev', 'fs-user')
 PLACEHOLDER = '${CLAUDE_PLUGIN_ROOT}'
+
+# Operadores de shell que no se comportan igual en cmd.exe y en Windows PowerShell 5.1.
+WINDOWS_SHELL_OPERATORS = ('||', '&&', ';', '|', '&', '>', '<')
 
 
 def load_hooks(plugin: str) -> list[tuple[str, dict]]:
@@ -92,6 +97,26 @@ def run_cmd(command: str, cwd: Path, home: Path, stdin: str) -> subprocess.Compl
                           capture_output=True, text=True, encoding='utf-8', timeout=60, check=False)
 
 
+def run_powershell(command: str, cwd: Path, home: Path, stdin: str) -> subprocess.CompletedProcess[str]:
+    """Ejecuta un comando de hook con Windows PowerShell, el shell de sesión habitual de Codex en Windows.
+
+    Se usa ``powershell.exe`` (5.1) y no ``pwsh`` (7) porque es el que trae Windows y el que no
+    entiende operadores como ``||``.
+
+    Args:
+        command: Comando con ``${CLAUDE_PLUGIN_ROOT}`` ya sustituido.
+        cwd: Directorio de trabajo de la sesión.
+        home: Directorio personal aislado.
+        stdin: JSON que el host escribe en la entrada estándar.
+
+    Returns:
+        El resultado del proceso.
+    """
+    return subprocess.run(['powershell.exe', '-NoLogo', '-NoProfile', '-NonInteractive', '-Command', command],
+                          cwd=cwd, env=entorno_con_home(home), input=stdin,
+                          capture_output=True, text=True, encoding='utf-8', timeout=60, check=False)
+
+
 class HooksDefinitionTest(unittest.TestCase):
     """Forma de los hooks en ``hooks.json``."""
 
@@ -102,10 +127,22 @@ class HooksDefinitionTest(unittest.TestCase):
                 with self.subTest(plugin=plugin, event=event):
                     command, windows = hook['command'], hook['commandWindows']
                     self.assertTrue(command.startswith(f'sh "{PLACEHOLDER}/scripts/run-python.sh" '))
-                    self.assertTrue(windows.startswith('py -3 "'))
-                    self.assertIn(' || python "', windows)
+                    self.assertTrue(windows.startswith(f'py -3 "{PLACEHOLDER}\\scripts\\'))
                     self.assertNotIn('python3', command + windows)
                     self.assertNotIn('bash', command + windows)
+
+    def test_command_windows_vale_en_cmd_y_en_powershell(self) -> None:
+        """``commandWindows`` es una única llamada, válida tanto en cmd.exe como en Windows PowerShell 5.1.
+
+        Codex lo ejecuta con el shell de la sesión (normalmente Windows PowerShell 5.1) y solo
+        recurre a cmd.exe si no lo hay; ``||`` sería un error de sintaxis en PowerShell 5.1.
+        """
+        for plugin in PLUGINS:
+            for event, hook in load_hooks(plugin):
+                with self.subTest(plugin=plugin, event=event):
+                    windows = hook['commandWindows']
+                    for operator in WINDOWS_SHELL_OPERATORS:
+                        self.assertNotIn(operator, windows)
 
     def test_los_scripts_de_los_hooks_existen(self) -> None:
         """Cada hook apunta a un script de Python del propio plugin, el mismo en los dos comandos."""
@@ -115,7 +152,7 @@ class HooksDefinitionTest(unittest.TestCase):
                     script = hook['command'].rsplit('/scripts/', 1)[1].rstrip('"')
                     self.assertTrue(script.endswith('.py'))
                     self.assertTrue((REPO_ROOT / plugin / 'scripts' / script).is_file())
-                    self.assertEqual(2, hook['commandWindows'].count(f'\\scripts\\{script}"'))
+                    self.assertEqual(1, hook['commandWindows'].count(f'\\scripts\\{script}"'))
 
     def test_el_lanzador_es_el_mismo_en_los_dos_plugins(self) -> None:
         """fs-dev y fs-user se instalan por separado: cada uno lleva su copia del lanzador."""
@@ -145,7 +182,7 @@ class HooksExecutionTest(unittest.TestCase):
         """Ejecuta los hooks de fs-dev y fs-user con un ejecutor y comprueba su salida.
 
         Args:
-            run: Función que ejecuta un comando (``run_shell`` o ``run_cmd``).
+            run: Función que ejecuta un comando (``run_shell``, ``run_cmd`` o ``run_powershell``).
             root_of: Función que devuelve la ruta del plugin tal y como la sustituye el host.
         """
         prompt = json.dumps({'hook_event_name': 'UserPromptSubmit', 'prompt': 'Hola, ¿qué tal?'})
@@ -166,7 +203,8 @@ class HooksExecutionTest(unittest.TestCase):
 
     def command_of(self, hook: dict) -> str:
         """Devuelve el comando del hook que corresponde al ejecutor de la prueba en curso."""
-        return hook['commandWindows'] if self._testMethodName.endswith('_cmd') else hook['command']
+        windows = self._testMethodName.endswith(('_cmd', '_powershell'))
+        return hook['commandWindows'] if windows else hook['command']
 
     @unittest.skipIf(shutil.which('sh') is None, 'no hay sh en el PATH')
     def test_command_con_sh(self) -> None:
@@ -177,6 +215,12 @@ class HooksExecutionTest(unittest.TestCase):
     def test_command_windows_con_cmd(self) -> None:
         """``commandWindows`` funciona con cmd.exe, con la ruta del plugin con barras invertidas."""
         self.check_outputs(run_cmd, lambda plugin: str(REPO_ROOT / plugin))
+
+    @unittest.skipUnless(os.name == 'nt' and shutil.which('powershell.exe') is not None,
+                         'commandWindows con Windows PowerShell solo se prueba en Windows')
+    def test_command_windows_con_powershell(self) -> None:
+        """``commandWindows`` funciona con Windows PowerShell 5.1, el shell de sesión habitual de Codex."""
+        self.check_outputs(run_powershell, lambda plugin: str(REPO_ROOT / plugin))
 
 
 if __name__ == '__main__':

@@ -13,8 +13,8 @@ del árbol de documentación (``AGENTS.md`` y ``Doc/``) que pueden tener el core
 y cada plugin y las rutas de la que existe en el plugin actual y en el core.
 
 Sustituye al antiguo ``detect-facturascripts.sh``, que necesitaba bash: en
-Windows, Codex ejecuta los hooks con ``cmd.exe``, y ``bash`` puede no existir o
-ser el de WSL.
+Windows, Codex ejecuta los hooks con el shell de la sesión (normalmente
+Windows PowerShell) o con ``cmd.exe``, y ``bash`` puede no existir o ser el de WSL.
 
 Código de salida: siempre 0. Un error nunca bloquea el inicio de la sesión.
 

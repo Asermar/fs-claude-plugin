@@ -3,7 +3,8 @@
 #
 # Lo usan los hooks de fs-dev y fs-user en el campo `command`, que Claude Code ejecuta con
 # `sh -c` en Linux y macOS y con Git Bash en Windows, y Codex con `$SHELL -lc` en Linux y
-# macOS. En Windows, Codex ejecuta en su lugar `commandWindows` con cmd.exe.
+# macOS. En Windows, Codex ejecuta en su lugar `commandWindows` con el shell de la sesión
+# (normalmente Windows PowerShell) o, si no lo hay, con cmd.exe.
 #
 # Orden de búsqueda:
 # - Linux y macOS: `python3` y, si no existe, `python`.
