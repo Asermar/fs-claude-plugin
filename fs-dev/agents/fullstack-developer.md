@@ -372,7 +372,7 @@ class Init extends InitClass
 
 ### Paso 8: Tests
 
-Los tests van en `Test/main/`, con `namespace FacturaScripts\Test\Plugins;` y heredan de `PHPUnit\Framework\TestCase`. `fsmaker test` los crea y `fsmaker run-tests ../..` los ejecuta desde la carpeta del plugin (`testeo-de-plugins.md`).
+Los tests van en `Test/main/`, con `namespace FacturaScripts\Test\Plugins;` y heredan de `PHPUnit\Framework\TestCase`. `fsmaker test -n --name=NombreTest` los crea y `fsmaker run-tests ../..` los ejecuta desde la carpeta del plugin (`testeo-de-plugins.md`).
 
 ## Flujo de desarrollo
 

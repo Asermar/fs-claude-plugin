@@ -127,6 +127,8 @@ python3 "<scripts>/create-doc-structure.py" "<ruta del plugin o del core>" --che
 python3 "<scripts>/create-doc-structure.py" "<ruta del plugin o del core>"
 ```
 
+En Windows, `python3` suele ser el alias de la Microsoft Store y no ejecuta nada: usa `py -3` (o `python`) en su lugar.
+
 - Detecta un plugin por su `facturascripts.ini` y el core por `Core/Kernel.php`; en otra carpeta termina con código 2.
 - `--check` solo informa de lo que falta. `--json` devuelve el informe en JSON.
 - Del `.gitignore` quita solo las reglas que impiden versionar la estructura (`CLAUDE.md`, `AGENTS.md`, `/.claude`
@@ -171,6 +173,6 @@ bajarla o subirla a la forja, `fs-dev:sincronizar-forja`. No hagas commits.
 
 ## Alternativa con fsmaker
 
-Las versiones de fsmaker que incluyen el comando `docs` (compruébalo con `fsmaker list`) crean la misma estructura
-desde la carpeta del plugin o del core con `fsmaker docs`, y `fsmaker plugin` la incluye al crear un plugin. fsmaker
+Desde fsmaker 2.4 (compruébalo con `fsmaker --version`), `fsmaker docs` crea la misma estructura
+desde la carpeta del plugin o del core, y `fsmaker plugin` la incluye al crear un plugin. fsmaker
 no fusiona un `.gitignore` existente: para eso usa el script.
