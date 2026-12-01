@@ -61,9 +61,11 @@ const ALL_API_FIELDS_TO_HIDE = [...new Set(Object.values(API_FIELDS_TO_HIDE).fla
  * puede saber el recurso, o la ruta salió de la base de la API, se ocultan
  * todos los campos conocidos.
  *
- * Con un proxy del entorno (http_proxy), axios manda la URL absoluta como ruta, y
- * de ella sólo cuenta la parte de ruta. Una ruta que no es absoluta no se pasa
- * por URL: «//x/api/3/…» se leería como el host «x» y la ruta «/api/3/…».
+ * Con un proxy del entorno y una API por HTTP (http_proxy), axios manda la URL
+ * absoluta como ruta, y de ella sólo cuenta la parte de ruta. Por HTTPS, axios
+ * abre un túnel con CONNECT y la ruta enviada ya es relativa. Una ruta que no es
+ * absoluta no se pasa por URL: «//x/api/3/…» se leería como el host «x» y la
+ * ruta «/api/3/…».
  */
 function fieldsToHide(response: AxiosResponse): string[] | undefined {
   const sentPath = (response.request as { path?: unknown } | undefined)?.path;
