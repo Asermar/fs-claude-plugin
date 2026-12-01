@@ -9,11 +9,15 @@ Cuando el usuario pida un controlador, determina el tipo adecuado y genera el c√
 
 ## Atajo con fsmaker
 
+Desde la ra√≠z del plugin, sin preguntas:
+
 ```bash
-fsmaker controller
+fsmaker controller -n --type=controller --name=Panel --view --menu=reports
+fsmaker controller -n --type=list --name=Proyecto --fields="id:serial,nombre:string(100)!" --menu=sales
+fsmaker controller -n --type=edit --name=Proyecto --fields="id:serial,nombre:string(100)!" --menu=sales
 ```
 
-fsmaker pide el nombre y el tipo, y genera el PHP y el XMLView asociado. Los apartados siguientes sirven para crearlos o ajustarlos a mano.
+Genera el PHP y, en `list` y `edit` (donde `--name` es el modelo), el XMLView con los campos de `--fields`. Las opciones existen desde fsmaker 2.4; si `fsmaker <comando> --help` no las muestra, la instalada solo funciona preguntando y debes crear los archivos a mano. Detalle en la skill `fs-dev:fsmaker`. Los apartados siguientes sirven para crearlos o ajustarlos a mano.
 
 ## Tipos de controlador
 

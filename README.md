@@ -9,40 +9,32 @@ Este repositorio distribuye cuatro plugins independientes para trabajar con [Fac
 | **fs-mcp** | Cualquier usuario | Servidor MCP de la API REST del ERP, con conexiones múltiples y módulos privados locales |
 | **fs-forja** | Autores de plugins | Servidor MCP de la API de autor de la forja de facturascripts.com: versiones, documentación, traducciones, noticias, errores e issues de tus plugins publicados |
 
-## Instalación en Claude Code
+## Instalación
 
-Añade el marketplace desde Claude Desktop/Cowork o desde Claude Code:
+Los plugins se instalan desde el marketplace `FacturaScripts/fs-ai-plugin`, en la aplicación de escritorio o en el terminal, con Claude o con Codex. La guía paso a paso, con capturas de cada variante, está en [Doc/instalacion.md](Doc/instalacion.md):
 
-```text
-/plugin add marketplace FacturaScripts/fs-ai-plugin
-```
+- [Claude Desktop](Doc/instalacion.md#claude-desktop)
+- [ChatGPT Desktop (Codex)](Doc/instalacion.md#chatgpt-desktop-codex)
+- [Claude Code en el terminal](Doc/instalacion.md#claude-code-en-el-terminal)
+- [Codex en el terminal](Doc/instalacion.md#codex-en-el-terminal)
 
-También puedes clonar el repositorio e instalarlo desde una ruta local:
-
-```text
-/plugin install /ruta/local/fs-ai-plugin
-```
-
-Activa después `fs-dev`, `fs-user`, `fs-mcp` y/o `fs-forja` desde el gestor de plugins. Tras actualizar una instalación local, usa `/reload-plugins` o abre una sesión nueva.
-
-## Instalación local en Codex
-
-Clona el repositorio y registra su marketplace local:
+Resumen para el terminal:
 
 ```bash
-git clone https://github.com/FacturaScripts/fs-ai-plugin
-codex plugin marketplace add /ruta/local/fs-ai-plugin
-codex plugin add fs-dev@fs-ai-plugin
-codex plugin add fs-user@fs-ai-plugin
-codex plugin add fs-mcp@fs-ai-plugin
-codex plugin add fs-forja@fs-ai-plugin
+# Claude Code
+claude plugin marketplace add FacturaScripts/fs-ai-plugin
+claude plugin install fs-dev@fs-ai-plugin   # y fs-user, fs-mcp, fs-forja
+
+# Codex
+codex plugin marketplace add FacturaScripts/fs-ai-plugin
+codex plugin add fs-dev@fs-ai-plugin        # y fs-user, fs-mcp, fs-forja
 ```
 
-Después de instalar o actualizar, abre un hilo nuevo para que Codex cargue las skills y los servidores MCP actuales. Los hooks se revisan y autorizan desde `/hooks`; cuando cambia su definición, Codex solicita una nueva revisión.
+Tras instalar o actualizar, usa `/reload-plugins` o abre una sesión nueva en Claude Code, y un hilo nuevo en Codex. Los hooks de Codex se revisan y autorizan desde `/hooks`; cuando cambia su definición, Codex solicita una nueva revisión.
 
 Codex utiliza directamente las skills. Los archivos Markdown de `agents/` son agentes nativos de Claude Code; las skills de `fs-dev` cargan esos mismos archivos como perfiles de especialidad para mantener un único contenido compartido en ambos hosts.
 
-La matriz de capacidades, diferencias de hooks y flujo de recarga está documentada en [COMPATIBILITY.md](COMPATIBILITY.md).
+También puedes clonar el repositorio y añadir el marketplace desde una ruta local ([instrucciones](Doc/instalacion.md#instalar-desde-una-copia-local)). La matriz de capacidades, diferencias de hooks y flujo de recarga está documentada en [COMPATIBILITY.md](COMPATIBILITY.md).
 
 ## Migrar desde `fs-claude-plugin`
 
@@ -81,7 +73,10 @@ Los cuatro plugins usan `~/.fs-ai.json` (si solo existe el antiguo `~/.fs-claude
 - FacturaScripts con la API REST habilitada para `fs-mcp`
 - Node.js 18 o superior para ejecutar los servidores MCP de `fs-mcp` y `fs-forja`
 - Acceso a la API de autor de la forja para `fs-forja`
-- Python 3 para las automatizaciones de `fs-dev`
+- Python 3 para las automatizaciones de `fs-dev` y `fs-user` (en Windows, el de python.org con el lanzador `py` o el de la Microsoft Store)
+- En Windows, Git for Windows (Git Bash) para que Claude Code ejecute los hooks de `fs-dev` y `fs-user`; Codex no lo necesita
+
+Los cuatro plugins funcionan en Linux, macOS y Windows. Los detalles de cada sistema están en [`COMPATIBILITY.md`](COMPATIBILITY.md#linux-macos-y-windows).
 
 ## Licencia
 
