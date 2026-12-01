@@ -505,6 +505,78 @@ test('forja_create_publication lee el cuerpo de body_file y valida los parámetr
   assert.equal(requests.length, sent);
 });
 
+test('forja_create_publication deja la autoría al token y rechaza idcontacto e idcoauthor sin enviar nada', async () => {
+  // El esquema no ofrece idcontacto: el autor lo pone la forja a partir del token de la conexión.
+  const tool = toolsModule.forjaTools.find((candidate) => candidate.name === 'forja_create_publication');
+  assert.equal(tool.inputSchema.properties.idcontacto, undefined);
+  assert.match(tool.description, /dueño del token/);
+
+  const created = await toolsModule.handleForjaTool('forja_create_publication', {
+    plugin: 'MiPlugin',
+    type: 'news',
+    title: 'Sin autor',
+    body: LONG_BODY,
+  });
+  assert.equal(JSON.parse(created.content[0].text).json.idcontacto, undefined);
+
+  const sent = requests.length;
+  for (const [name, args] of [
+    ['forja_create_publication', { plugin: 'MiPlugin', type: 'news', title: 'Autor', body: LONG_BODY, idcontacto: 1 }],
+    ['forja_update_publication', { plugin: 'MiPlugin', id: 7, idcoauthor: 1 }],
+  ]) {
+    const response = await toolsModule.handleForjaTool(name, args);
+    assert.equal(response.isError, true);
+    assert.match(response.content[0].text, /dueño del token/);
+  }
+  assert.equal(requests.length, sent);
+});
+
+test('forja_create_task envía la tarea sin idcontacto y valida los campos antes de enviar', async () => {
+  const tool = toolsModule.forjaTools.find((candidate) => candidate.name === 'forja_create_task');
+  assert.equal(tool.inputSchema.properties.idcontacto, undefined);
+  assert.match(tool.description, /dueño del token/);
+
+  const created = JSON.parse((await toolsModule.handleForjaTool('forja_create_task', {
+    plugin: 'MiPlugin',
+    description: '  Revisar el listado  ',
+    difficulty: 4,
+    priority: 3,
+    limitdate: '2030-06-15',
+    public: true,
+    status: 'PENDING',
+  })).content[0].text);
+  assert.equal(created.method, 'POST');
+  assert.match(created.path, /\/plugins\/MiPlugin\/tasks$/);
+  assert.deepEqual(created.json, {
+    difficulty: 4, priority: 3, description: 'Revisar el listado', limitdate: '2030-06-15', status: 'PENDING', public: true,
+  });
+
+  const sent = requests.length;
+  for (const [args, message] of [
+    [{ plugin: 'MiPlugin', description: 'Tarea', idcontacto: 1 }, /dueño del token/],
+    [{ plugin: 'MiPlugin', description: '   ' }, /description es obligatorio/],
+    [{ plugin: 'MiPlugin', description: 'Tarea', difficulty: 3 }, /no admite 3/],
+    [{ plugin: 'MiPlugin', description: 'Tarea', priority: 7 }, /prioridad/],
+    [{ plugin: 'MiPlugin', description: 'Tarea', limitdate: '31-12-2099' }, /AAAA-MM-DD/],
+    [{ plugin: 'MiPlugin', description: 'Tarea', status: 'COMPLETED' }, /status debe ser/],
+  ]) {
+    const response = await toolsModule.handleForjaTool('forja_create_task', args);
+    assert.equal(response.isError, true, JSON.stringify(args));
+    assert.match(response.content[0].text, message);
+  }
+  assert.equal(requests.length, sent);
+});
+
+test('forja_list_tasks y forja_get_task piden el recurso tasks del plugin', async () => {
+  const list = JSON.parse((await toolsModule.handleForjaTool('forja_list_tasks', { plugin: 'MiPlugin', status: 'DRAFT', limit: 5 })).content[0].text);
+  assert.equal(list.method, 'GET');
+  assert.equal(list.path, '/api/3/forja/plugins/MiPlugin/tasks');
+  assert.deepEqual(list.query, { status: 'DRAFT', limit: '5' });
+
+  const one = JSON.parse((await toolsModule.handleForjaTool('forja_get_task', { plugin: 'MiPlugin', id: 12 })).content[0].text);
+  assert.equal(one.path, '/api/3/forja/plugins/MiPlugin/tasks/12');
+});
+
 test('forja_update_publication envía PATCH y, con imágenes, POST multipart sobre la publicación', async () => {
   const patch = JSON.parse((await toolsModule.handleForjaTool('forja_update_publication', { plugin: 'MiPlugin', id: 7, ordernum: 2 })).content[0].text);
   assert.equal(patch.method, 'PATCH');

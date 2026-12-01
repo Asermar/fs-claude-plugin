@@ -3,8 +3,9 @@
  *
  * Herramientas `forja_*` para que el autor de un plugin publicado en facturascripts.com (o un miembro aceptado de su
  * equipo) lo gestione mediante la API de autor (`/api/3/forja`): datos e imágenes, traducciones, versiones,
- * publicaciones (noticias y documentación), informes de error e issues. Solo usan conexiones de tipo forja; por
- * defecto, la primera configurada.
+ * publicaciones (noticias y documentación), tareas, informes de error e issues. Solo usan conexiones de tipo forja;
+ * por defecto, la primera configurada. Al crear publicaciones y tareas, la forja pone como autor o solicitante al
+ * contacto dueño del token, así que nunca se envía idcontacto.
  *
  * Además, forja_build_zip crea en local el zip de una versión de un plugin o del core (ver build-zip.ts),
  * forja_upload_build borra tras subirlo los zips que creó esa herramienta, salvo que se pida conservarlos, y
@@ -52,11 +53,29 @@ const ERROR_STATUSES = ['investigating', 'solved'];
 /** Estados por los que se filtran las issues. */
 const ISSUE_STATUSES = ['open', 'closed'];
 
+/** Estados de una tarea, para filtrar el listado. */
+const TASK_STATUSES = ['DRAFT', 'PENDING', 'ASSIGNED', 'CHECK', 'COMPLETED', 'CANCELLED'];
+
+/** Estados con los que se puede crear una tarea: borrador o pendiente de hacer. */
+const TASK_CREATE_STATUSES = ['DRAFT', 'PENDING'];
+
+/** Dificultades que admite la forja en una tarea: no existe la 3. */
+const TASK_DIFFICULTIES = [0, 1, 2, 4];
+
+/** Fecha límite de una tarea en formato AAAA-MM-DD. */
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
 /** Colores de Bootstrap admitidos en una publicación. */
 const PUBLICATION_COLORS = ['primary', 'secondary', 'success', 'danger', 'warning', 'info', 'dark'];
 
 /** Campos opcionales de una publicación que se envían tal cual. */
 const PUBLICATION_FIELDS = ['type', 'title', 'title_short', 'body', 'ordernum', 'idparent', 'youtube', 'icon', 'color', 'keywords', 'controllers'];
+
+/**
+ * Campos de autoría que no se pueden enviar en una publicación: la forja pone siempre como autor (idcontacto) al
+ * contacto dueño del token de la conexión y, si otro la edita, lo deja como coautor (idcoauthor).
+ */
+const PUBLICATION_AUTHOR_FIELDS = ['idcontacto', 'idcoauthor'];
 
 /** Código de idioma válido para un archivo de traducción (por ejemplo es_ES o pt_BR). */
 const LANG_PATTERN = /^[A-Za-z]{2,3}_[A-Za-z]{2,3}$/;
@@ -299,7 +318,8 @@ export const forjaTools: Tool[] = [
     name: 'forja_create_publication',
     description:
       'Forja: crea una publicación (noticia o página de documentación) de uno de tus plugins. Exige el email verificado y tiene los mismos ' +
-      'máximos que la web: 20 publicaciones al día y 100 a la semana. Para publicar una página de Doc/User o Doc/Dev usa forja_publish_doc_page',
+      'máximos que la web: 20 publicaciones al día y 100 a la semana. El autor es siempre el contacto dueño del token de la conexión: ' +
+      'lo pone la forja y no se indica idcontacto. Para publicar una página de Doc/User o Doc/Dev usa forja_publish_doc_page',
     inputSchema: {
       type: 'object' as const,
       properties: { connection: CONNECTION_PROPERTY, plugin: PLUGIN_PROPERTY, ...PUBLICATION_PROPERTIES },
@@ -396,6 +416,64 @@ export const forjaTools: Tool[] = [
         ...PAGINATION_PROPERTIES,
       },
       required: ['plugin'],
+    },
+  },
+  {
+    name: 'forja_list_tasks',
+    description:
+      'Forja: lista las tareas de uno de tus plugins, de la más reciente a la más antigua, con un extracto de la descripción. ' +
+      'mine indica si la pediste tú (el contacto dueño del token)',
+    inputSchema: {
+      type: 'object' as const,
+      properties: {
+        connection: CONNECTION_PROPERTY,
+        plugin: PLUGIN_PROPERTY,
+        status: { type: 'string', enum: TASK_STATUSES, description: 'Filtra por estado (opcional)' },
+        ...PAGINATION_PROPERTIES,
+      },
+      required: ['plugin'],
+    },
+  },
+  {
+    name: 'forja_get_task',
+    description: 'Forja: obtiene una tarea de uno de tus plugins con su descripción completa',
+    inputSchema: {
+      type: 'object' as const,
+      properties: {
+        connection: CONNECTION_PROPERTY,
+        plugin: PLUGIN_PROPERTY,
+        id: { type: 'integer', description: 'Identificador de la tarea' },
+      },
+      required: ['plugin', 'id'],
+    },
+  },
+  {
+    name: 'forja_create_task',
+    description:
+      'Forja: crea una tarea en uno de tus plugins. El solicitante es siempre el contacto dueño del token de la conexión: lo pone ' +
+      'la forja y no se indica idcontacto. Exige el email verificado y tiene los mismos máximos que la web (25 tareas al día y 150 a la semana), ' +
+      'que no se aplican si el contacto es además usuario del panel. ' +
+      'Se crea en borrador (DRAFT) salvo que se indique status PENDING; en borrador la forja no guarda fecha límite',
+    inputSchema: {
+      type: 'object' as const,
+      properties: {
+        connection: CONNECTION_PROPERTY,
+        plugin: PLUGIN_PROPERTY,
+        description: { type: 'string', description: 'Descripción de la tarea en Markdown (obligatoria)' },
+        difficulty: {
+          type: 'integer',
+          enum: TASK_DIFFICULTIES,
+          description: 'Dificultad: 0 (principiante), 1 (baja, por defecto), 2 (media) o 4 (alta). La forja no admite 3',
+        },
+        priority: { type: 'integer', minimum: 0, maximum: 4, description: 'Prioridad: 0 (muy baja) a 4 (muy alta); por defecto 1' },
+        limitdate: {
+          type: 'string',
+          description: 'Fecha límite AAAA-MM-DD (opcional; por defecto, sin fecha límite). Solo se guarda si la tarea no queda en borrador',
+        },
+        public: { type: 'boolean', description: 'true para que sea visible públicamente (por defecto, false)' },
+        status: { type: 'string', enum: TASK_CREATE_STATUSES, description: 'Estado inicial: DRAFT (por defecto) o PENDING' },
+      },
+      required: ['plugin', 'description'],
     },
   },
   {
@@ -596,6 +674,22 @@ export async function handleForjaTool(
         break;
       }
 
+      case 'forja_list_tasks': {
+        const params = { status: optionalEnum(args, 'status', TASK_STATUSES), ...pagination(args) };
+        result = await forjaClient.get(`${pluginEndpoint(args)}/tasks`, params, connection);
+        break;
+      }
+
+      case 'forja_get_task': {
+        result = await forjaClient.get(`${pluginEndpoint(args)}/tasks/${positiveId(args, 'id')}`, undefined, connection);
+        break;
+      }
+
+      case 'forja_create_task': {
+        result = await forjaClient.sendJson('POST', `${pluginEndpoint(args)}/tasks`, taskData(args), connection);
+        break;
+      }
+
       default:
         return null;
     }
@@ -791,11 +885,21 @@ async function savePublication(
 
 /**
  * Reúne los campos de una publicación presentes en los argumentos, leyendo el cuerpo de body_file si se indica.
+ * Rechaza idcontacto e idcoauthor, porque la autoría la decide la forja a partir del token.
  *
  * @param args - Argumentos de la herramienta
  * @returns Campos a enviar
+ * @throws Error si se indica un campo de autoría o algún campo no es válido
  */
 async function publicationData(args: Record<string, unknown>): Promise<Record<string, unknown>> {
+  // Un autor indicado a mano no se envía ni se descarta en silencio: la forja usaría el del token igualmente.
+  const authorFields = PUBLICATION_AUTHOR_FIELDS.filter((field) => args[field] !== undefined);
+  if (authorFields.length > 0) {
+    throw new Error(
+      `No se puede indicar ${authorFields.join(' ni ')}: la forja pone como autor al contacto dueño del token de la ` +
+        'conexión. Para publicar como otro contacto usa una conexión con su token'
+    );
+  }
   optionalEnum(args, 'type', PUBLICATION_TYPES);
   optionalEnum(args, 'color', PUBLICATION_COLORS);
   const data = pickDefined(args, PUBLICATION_FIELDS);
@@ -815,6 +919,44 @@ async function publicationData(args: Record<string, unknown>): Promise<Record<st
       throw new Error(`El cuerpo tiene ${length} caracteres y la forja exige al menos ${MIN_BODY_LENGTH}`);
     }
   }
+  return data;
+}
+
+/**
+ * Reúne y valida los campos de una tarea nueva antes de enviarlos. No admite idcontacto: el solicitante lo pone la
+ * forja a partir del token de la conexión.
+ *
+ * @param args - Argumentos de la herramienta
+ * @returns Campos a enviar
+ * @throws Error si falta la descripción, se indica idcontacto o algún campo no es válido
+ */
+function taskData(args: Record<string, unknown>): Record<string, unknown> {
+  if (args.idcontacto !== undefined) {
+    throw new Error(
+      'No se puede indicar idcontacto: la forja pone como solicitante al contacto dueño del token de la conexión. ' +
+        'Para crearla como otro contacto usa una conexión con su token'
+    );
+  }
+  const description = requiredString(args, 'description').trim();
+  if (description === '') {
+    throw new Error('El parámetro description es obligatorio');
+  }
+  if (args.difficulty !== undefined && !TASK_DIFFICULTIES.includes(Number(args.difficulty))) {
+    throw new Error(`La dificultad debe ser ${TASK_DIFFICULTIES.join(', ')}: la forja no admite ${String(args.difficulty)}`);
+  }
+  if (args.priority !== undefined && !(Number.isInteger(Number(args.priority)) && Number(args.priority) >= 0 && Number(args.priority) <= 4)) {
+    throw new Error('La prioridad debe ser un entero de 0 a 4');
+  }
+  const limitdate = optionalString(args, 'limitdate');
+  if (limitdate !== undefined && !DATE_PATTERN.test(limitdate)) {
+    throw new Error(`La fecha límite debe tener el formato AAAA-MM-DD: "${limitdate}"`);
+  }
+  const status = optionalEnum(args, 'status', TASK_CREATE_STATUSES);
+
+  const data: Record<string, unknown> = { ...pickDefined(args, ['difficulty', 'priority']), description };
+  if (limitdate !== undefined) data.limitdate = limitdate;
+  if (status !== undefined) data.status = status;
+  if (args.public !== undefined) data.public = args.public === true || args.public === '1' || args.public === 'true';
   return data;
 }
 
