@@ -148,6 +148,13 @@ estado y sus descargas. La documentación no viaja en el zip: publícala con
   lectura. La conversación de una issue solo se ve si la creaste, eres de su equipo de soporte o has comentado en
   ella; si no, la forja responde 403. Para contestar, hazlo en la web.
 
+### Tareas
+
+- `forja_list_tasks` (filtro `status`, y `limit`/`offset`) y `forja_get_task` (`id`) consultan las tareas del plugin.
+- `forja_create_task` crea una tarea (`description` obligatoria; `difficulty` 0, 1, 2 o 4; `priority`, `limitdate`,
+  `public` y `status` `DRAFT` o `PENDING`). El solicitante es siempre el contacto dueño del token de la conexión:
+  no indiques `idcontacto`. Lo mismo vale para las noticias y publicaciones: el autor lo pone la forja.
+
 ## Reglas
 
 - No hagas commits salvo que el usuario lo pida; recuérdale que `Doc/forja.json` guarda los `idpublication`.

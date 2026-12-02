@@ -36726,8 +36726,13 @@ var PUBLICATION_TYPES = ["news", "user", "dev"];
 var BUILD_STATUSES = ["beta", "stable", "disabled"];
 var ERROR_STATUSES = ["investigating", "solved"];
 var ISSUE_STATUSES = ["open", "closed"];
+var TASK_STATUSES = ["DRAFT", "PENDING", "ASSIGNED", "CHECK", "COMPLETED", "CANCELLED"];
+var TASK_CREATE_STATUSES = ["DRAFT", "PENDING"];
+var TASK_DIFFICULTIES = [0, 1, 2, 4];
+var DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 var PUBLICATION_COLORS = ["primary", "secondary", "success", "danger", "warning", "info", "dark"];
 var PUBLICATION_FIELDS = ["type", "title", "title_short", "body", "ordernum", "idparent", "youtube", "icon", "color", "keywords", "controllers"];
+var PUBLICATION_AUTHOR_FIELDS = ["idcontacto", "idcoauthor"];
 var LANG_PATTERN = /^[A-Za-z]{2,3}_[A-Za-z]{2,3}$/;
 var VERSION_PATTERN2 = /^[0-9]+(\.[0-9]+)?$/;
 var IMAGE_EXTENSIONS2 = [".gif", ".jpeg", ".jpg", ".png", ".webp"];
@@ -36929,7 +36934,7 @@ var forjaTools = [
   },
   {
     name: "forja_create_publication",
-    description: "Forja: crea una publicaci\xF3n (noticia o p\xE1gina de documentaci\xF3n) de uno de tus plugins. Exige el email verificado y tiene los mismos m\xE1ximos que la web: 20 publicaciones al d\xEDa y 100 a la semana. Para publicar una p\xE1gina de Doc/User o Doc/Dev usa forja_publish_doc_page",
+    description: "Forja: crea una publicaci\xF3n (noticia o p\xE1gina de documentaci\xF3n) de uno de tus plugins. Exige el email verificado y tiene los mismos m\xE1ximos que la web: 20 publicaciones al d\xEDa y 100 a la semana. El autor es siempre el contacto due\xF1o del token de la conexi\xF3n: lo pone la forja y no se indica idcontacto. Para publicar una p\xE1gina de Doc/User o Doc/Dev usa forja_publish_doc_page",
     inputSchema: {
       type: "object",
       properties: { connection: CONNECTION_PROPERTY, plugin: PLUGIN_PROPERTY, ...PUBLICATION_PROPERTIES },
@@ -37017,6 +37022,58 @@ var forjaTools = [
         ...PAGINATION_PROPERTIES
       },
       required: ["plugin"]
+    }
+  },
+  {
+    name: "forja_list_tasks",
+    description: "Forja: lista las tareas de uno de tus plugins, de la m\xE1s reciente a la m\xE1s antigua, con un extracto de la descripci\xF3n. mine indica si la pediste t\xFA (el contacto due\xF1o del token)",
+    inputSchema: {
+      type: "object",
+      properties: {
+        connection: CONNECTION_PROPERTY,
+        plugin: PLUGIN_PROPERTY,
+        status: { type: "string", enum: TASK_STATUSES, description: "Filtra por estado (opcional)" },
+        ...PAGINATION_PROPERTIES
+      },
+      required: ["plugin"]
+    }
+  },
+  {
+    name: "forja_get_task",
+    description: "Forja: obtiene una tarea de uno de tus plugins con su descripci\xF3n completa",
+    inputSchema: {
+      type: "object",
+      properties: {
+        connection: CONNECTION_PROPERTY,
+        plugin: PLUGIN_PROPERTY,
+        id: { type: "integer", description: "Identificador de la tarea" }
+      },
+      required: ["plugin", "id"]
+    }
+  },
+  {
+    name: "forja_create_task",
+    description: "Forja: crea una tarea en uno de tus plugins. El solicitante es siempre el contacto due\xF1o del token de la conexi\xF3n: lo pone la forja y no se indica idcontacto. Exige el email verificado y tiene los mismos m\xE1ximos que la web (25 tareas al d\xEDa y 150 a la semana), que no se aplican si el contacto es adem\xE1s usuario del panel. Se crea en borrador (DRAFT) salvo que se indique status PENDING; en borrador la forja no guarda fecha l\xEDmite",
+    inputSchema: {
+      type: "object",
+      properties: {
+        connection: CONNECTION_PROPERTY,
+        plugin: PLUGIN_PROPERTY,
+        description: { type: "string", description: "Descripci\xF3n de la tarea en Markdown (obligatoria)" },
+        difficulty: {
+          type: "integer",
+          enum: TASK_DIFFICULTIES,
+          description: "Dificultad: 0 (principiante), 1 (baja, por defecto), 2 (media) o 4 (alta). La forja no admite 3"
+        },
+        priority: { type: "integer", minimum: 0, maximum: 4, description: "Prioridad: 0 (muy baja) a 4 (muy alta); por defecto 1" },
+        limitdate: {
+          type: "string",
+          description: "Fecha l\xEDmite AAAA-MM-DD (opcional; por defecto, sin fecha l\xEDmite). Solo se guarda si la tarea no queda en borrador"
+        },
+        public: { type: "boolean", description: "true para que sea visible p\xFAblicamente (por defecto, false)" },
+        status: { type: "string", enum: TASK_CREATE_STATUSES, description: "Estado inicial: DRAFT (por defecto) o PENDING" }
+      },
+      required: ["plugin", "description"]
     }
   },
   {
@@ -37175,6 +37232,19 @@ async function handleForjaTool(name, args) {
         result = await forjaClient.get(`${pluginEndpoint(args)}/issues/${positiveId(args, "id")}`, void 0, connection);
         break;
       }
+      case "forja_list_tasks": {
+        const params = { status: optionalEnum(args, "status", TASK_STATUSES), ...pagination(args) };
+        result = await forjaClient.get(`${pluginEndpoint(args)}/tasks`, params, connection);
+        break;
+      }
+      case "forja_get_task": {
+        result = await forjaClient.get(`${pluginEndpoint(args)}/tasks/${positiveId(args, "id")}`, void 0, connection);
+        break;
+      }
+      case "forja_create_task": {
+        result = await forjaClient.sendJson("POST", `${pluginEndpoint(args)}/tasks`, taskData(args), connection);
+        break;
+      }
       default:
         return null;
     }
@@ -37301,6 +37371,12 @@ async function savePublication(args, endpoint, method, data, connection) {
   return await forjaClient.sendMultipart("POST", endpoint, data, images.map((image) => ({ field: "images[]", path: image })), connection);
 }
 async function publicationData(args) {
+  const authorFields = PUBLICATION_AUTHOR_FIELDS.filter((field) => args[field] !== void 0);
+  if (authorFields.length > 0) {
+    throw new Error(
+      `No se puede indicar ${authorFields.join(" ni ")}: la forja pone como autor al contacto due\xF1o del token de la conexi\xF3n. Para publicar como otro contacto usa una conexi\xF3n con su token`
+    );
+  }
   optionalEnum(args, "type", PUBLICATION_TYPES);
   optionalEnum(args, "color", PUBLICATION_COLORS);
   const data = pickDefined(args, PUBLICATION_FIELDS);
@@ -37320,6 +37396,33 @@ async function publicationData(args) {
       throw new Error(`El cuerpo tiene ${length} caracteres y la forja exige al menos ${MIN_BODY_LENGTH}`);
     }
   }
+  return data;
+}
+function taskData(args) {
+  if (args.idcontacto !== void 0) {
+    throw new Error(
+      "No se puede indicar idcontacto: la forja pone como solicitante al contacto due\xF1o del token de la conexi\xF3n. Para crearla como otro contacto usa una conexi\xF3n con su token"
+    );
+  }
+  const description = requiredString(args, "description").trim();
+  if (description === "") {
+    throw new Error("El par\xE1metro description es obligatorio");
+  }
+  if (args.difficulty !== void 0 && !TASK_DIFFICULTIES.includes(Number(args.difficulty))) {
+    throw new Error(`La dificultad debe ser ${TASK_DIFFICULTIES.join(", ")}: la forja no admite ${String(args.difficulty)}`);
+  }
+  if (args.priority !== void 0 && !(Number.isInteger(Number(args.priority)) && Number(args.priority) >= 0 && Number(args.priority) <= 4)) {
+    throw new Error("La prioridad debe ser un entero de 0 a 4");
+  }
+  const limitdate = optionalString(args, "limitdate");
+  if (limitdate !== void 0 && !DATE_PATTERN.test(limitdate)) {
+    throw new Error(`La fecha l\xEDmite debe tener el formato AAAA-MM-DD: "${limitdate}"`);
+  }
+  const status = optionalEnum(args, "status", TASK_CREATE_STATUSES);
+  const data = { ...pickDefined(args, ["difficulty", "priority"]), description };
+  if (limitdate !== void 0) data.limitdate = limitdate;
+  if (status !== void 0) data.status = status;
+  if (args.public !== void 0) data.public = args.public === true || args.public === "1" || args.public === "true";
   return data;
 }
 function pagination(args) {
