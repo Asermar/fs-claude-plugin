@@ -284,6 +284,18 @@ FS_DOC_USER='<usuario>' FS_DOC_PASSWORD='<contraseña>' python3 fs-dev/scripts/d
 
 Abre Google Chrome, Chromium o Microsoft Edge sin interfaz con un perfil temporal (sin dependencias de Python; en Linux y macOS por la tubería de DevTools y en Windows por un WebSocket local), inicia sesión en la instalación de pruebas con las credenciales de las variables de entorno, ejecuta los pasos de cada pantalla y guarda un PNG por captura. Antes de capturar oculta la barra de depuración, sustituye por valores ficticios los nombres, NIF, emails, teléfonos, direcciones e IBAN (por campo, por columna y por patrón, siempre con el mismo valor ficticio para el mismo valor real), desenfoca los QR, dibuja las marcas (recuadro, número, flecha y nota) y recorta. Si queda algún dato personal visible, no guarda la imagen. Bloquea los clics que pueden cambiar datos salvo que el paso lo permita expresamente. `--scan` lista los controles de cada pantalla con su selector. Devuelve `0` si todo va bien, `1` si falla alguna captura y `2` si el escenario no es válido o Chrome no arranca.
 
+### Índices de la documentación
+
+`scripts/build-docs-index.py` no es un hook: genera el `INDICE.md` de una carpeta de documentación descargada de la forja. En `references/docs/` de fs-dev y fs-user escribe una línea por documento (archivo, título y número de líneas); en el catálogo de plugins de fs-user, `references/projects/`, una por plugin con la primera frase de su descripción, las versiones del core compatibles y los plugins que requiere. Los agentes y las skills de documentación de ambos plugins leen o buscan primero en el índice para elegir qué abrir, en lugar de listar la carpeta y buscar por toda ella, lo que reduce a menos de la mitad los tokens que consumen al consultar la documentación. Hay que regenerar los índices cada vez que se sincronizan esas carpetas.
+
+```bash
+python3 fs-dev/scripts/build-docs-index.py fs-dev/references/docs [--check]
+python3 fs-dev/scripts/build-docs-index.py fs-user/references/docs [--check]
+python3 fs-dev/scripts/build-docs-index.py fs-user/references/projects [--check]
+```
+
+Con `--check` no escribe nada y devuelve `1` si el índice falta o está desactualizado; si no, `0`. Devuelve `2` si la carpeta no existe.
+
 ## Configuración personalizada (`~/.fs-ai.json`)
 
 Puedes desactivar cualquiera de los dos scripts automáticos o cambiar el idioma de las respuestas creando o editando el archivo `~/.fs-ai.json` en tu directorio home. Este archivo es compartido por todos los plugins de fs-ai y se encuentra en:

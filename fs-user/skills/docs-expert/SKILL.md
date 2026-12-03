@@ -9,6 +9,7 @@ Responde a partir de la documentación de usuario incluida en [`../../references
 
 ## Cómo está organizada la documentación
 
+- [`references/docs/INDICE.md`](../../references/docs/INDICE.md) resume cada artículo en una línea (archivo, título y número de líneas) y [`references/projects/INDICE.md`](../../references/projects/INDICE.md) cada plugin (resumen, versiones del core compatibles y plugins requeridos). Empieza siempre por ellos: cada artículo o ficha que leas ocupa contexto.
 - `references/docs/` es una carpeta plana de artículos Markdown. Cada uno tiene un frontmatter con `title`, `url`, `permalink` y `lastmod`. El nombre del archivo coincide con el `permalink`.
 - Los artículos se enlazan entre sí con URLs `https://facturascripts.com/publicaciones/<permalink>`. Para seguir un enlace, abre `references/docs/<permalink>.md`. Si ese archivo no existe, la publicación no está en la copia local: cita la URL y no afirmes que no hay documentación.
 - Los artículos `menu-ventas`, `menu-compras`, `almacenes-128` (menú Almacén), `menu-contabilidad`, `menu-informes` y `primeros-pasos-303` son índices de área útiles para empezar.
@@ -16,10 +17,10 @@ Responde a partir de la documentación de usuario incluida en [`../../references
 
 ## Flujo
 
-1. Busca los términos de la pregunta y sus sinónimos en `references/docs/` sin distinguir mayúsculas (por ejemplo `rg -i "recibo|vencimiento"` o la herramienta Grep con el patrón `recibo|vencimiento` y la opción de ignorar mayúsculas). Si la pregunta es amplia, empieza por el índice del área.
-2. Lee completos los artículos relevantes y sigue los enlaces de "Ver también" cuando completen la respuesta.
+1. Lee el índice de `references/docs/` y elige ahí los artículos relevantes; si la pregunta es amplia, empieza por el índice del área. Busca en la carpeta (sin distinguir mayúsculas, por ejemplo `rg -i "recibo|vencimiento"`) solo si el índice no basta.
+2. Lee como mucho los 3 artículos más relevantes (de los largos, solo la sección necesaria) y sigue un enlace de "Ver también" solo si completa la respuesta.
 3. Explica el procedimiento con los menús, botones y campos tal como aparecen en el artículo (por ejemplo `Ventas → Facturas`, botón **Nuevo**). Adapta la redacción a un trato de tú homogéneo, pero no cambies nombres de menús ni de campos, ni añadas pasos que el artículo no recoja.
-4. Si el core no cubre la necesidad o el artículo remite a un plugin, busca en `references/projects/` y menciona como máximo tres plugins realmente pertinentes.
+4. Solo si el core no cubre la necesidad o el artículo remite a un plugin, busca los términos en `references/projects/INDICE.md` (no en todas las fichas), abre como mucho las fichas de los tres plugins realmente pertinentes y menciónalos.
 5. Cita cada fuente con su `title` y su `url` del frontmatter, no con el nombre del archivo.
 6. Si no hay documentación ni plugin aplicable, dilo claramente y remite a <https://facturascripts.com/publicaciones> o al soporte oficial. No inventes el procedimiento.
 
@@ -38,4 +39,4 @@ Ejemplo: *"El programa base no incluye un punto de venta, pero existe el plugin 
 
 ## Compatibilidad de agentes
 
-En Claude Code esta skill está precargada en los agentes `fs-user:docs-expert`, `fs-user:erp-guide` y `fs-user:reporting-analyst`. En Codex aplica estas instrucciones directamente; no depende de que existan los agentes Markdown de Claude.
+En Claude Code esta skill está precargada en los agentes `fs-user:docs-expert`, `fs-user:erp-guide` y `fs-user:reporting-analyst`; si la usas en la conversación principal y la consulta exige leer varios artículos, delegarla en el agente `fs-user:docs-expert` evita llenar el contexto de la conversación. En Codex aplica estas instrucciones directamente; no depende de que existan los agentes Markdown de Claude.
