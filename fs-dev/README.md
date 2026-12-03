@@ -155,6 +155,7 @@ El plugin ejecuta un hook `PostToolUse` secuencial tras cada escritura o edició
 
 - **Nunca bloquea:** sale siempre con código 0 y deja los errores y avisos en stderr.
 - **Avisa al modelo:** si modifica un archivo, devuelve `hookSpecificOutput.additionalContext` para que el modelo lo relea antes de volver a editarlo. Si no cambia nada, no escribe en stdout.
+- **Sus cambios son intencionados:** el aviso (y el contexto de `SessionStart`) indica al modelo que conserve la ordenación y el copyright aunque la edición pedida sea mínima y la clase acabe reordenada entera, y que no los revierta ni esquive el hook con scripts u otras vías de escritura. Para evitarlo, desactiva `sortClassMembers` o `updateCopyright` en `~/.fs-ai.json` (ver [Configuración personalizada](#configuración-personalizada-fs-aijson)) o pídeselo expresamente al modelo para ese archivo.
 - **Respeta el formato:** conserva los finales de línea (LF o CRLF) y el BOM, y no modifica los archivos que no son UTF-8 válido.
 - **Rutas portables:** en el aviso al modelo, las rutas relativas usan siempre `/`, también en Windows.
 - **Respeta el modo «solo documentación»:** no toca los archivos de un proyecto mientras `scripts/doc-only-guard.py start` esté activo en su repositorio (ver [Protección «solo documentación»](#protección-solo-documentación)).

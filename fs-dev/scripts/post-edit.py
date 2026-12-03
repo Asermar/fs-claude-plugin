@@ -32,7 +32,9 @@ Salida:
   mayúsculas, un JSON
   ``{"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": ...}}``
   que avisa al modelo de que debe releer el archivo antes de volver a editarlo
-  o de que debe pasar esas claves a minúsculas. Ambos hosts admiten
+  (y de que esos cambios son intencionados: no debe revertirlos ni esquivar el
+  hook salvo petición expresa del usuario) o de que debe pasar esas claves a
+  minúsculas. Ambos hosts admiten
   ``additionalContext`` en ``PostToolUse``.
 - stderr: avisos y errores de los transformadores.
 - Código de salida: siempre 0. Un error nunca bloquea la sesión; Codex no
@@ -68,6 +70,17 @@ TRANSLATION_DIR = 'Translation'
 
 # Número máximo de claves con mayúsculas que se citan en el aviso de cada archivo.
 MAX_LISTED_KEYS = 20
+
+# Regla que acompaña al aviso de cambios: el resultado del hook es el deseado y no se revierte.
+HOOK_CHANGES_RULE = (
+    'Estos cambios son intencionados y forman parte de la tarea, aunque la edición pedida fuera mínima '
+    '(por ejemplo, un comentario) y la clase se haya reordenado entera: consérvalos. No los reviertas, '
+    'no restaures el orden anterior y no intentes esquivar el hook (scripts, sed, heredocs, Bash, '
+    'escribir el archivo por otra vía ni editar copias). Menciónalo en tu resumen solo como «el hook '
+    'de fs-dev ha ordenado la clase y/o actualizado el copyright». Solo se omite si el usuario lo pide '
+    'expresamente para ese archivo o desactiva `settings.sortClassMembers` o '
+    '`settings.updateCopyright` en `~/.fs-ai.json`.'
+)
 
 
 @dataclass(frozen=True)
@@ -386,7 +399,8 @@ def build_output(
         names = ', '.join(_display_path(path, cwd) for path in changed)
         messages.append(
             f'El hook de fs-dev ha modificado {names} tras la edición (año de copyright y/o '
-            'orden de los miembros de la clase). Relee el archivo antes de volver a editarlo.'
+            'orden de los miembros de la clase). Relee el archivo antes de volver a editarlo.\n'
+            + HOOK_CHANGES_RULE
         )
     for path, keys in (uppercase_keys or {}).items():
         messages.append(_uppercase_keys_message(path, keys, cwd))
