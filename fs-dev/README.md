@@ -24,7 +24,7 @@ Las skills se activan solas cuando la petición encaja con su descripción. Para
 | Skill | Descripción |
 |---|---|
 | `fs-dev:crear-plugin` | Crea la estructura completa de un nuevo plugin con todos los archivos necesarios |
-| `fs-dev:crear-documentacion` | Crea o completa la estructura de documentación (`Doc/`, `AGENTS.md`, `CLAUDE.md` y `.gitignore`) de un plugin o del core y, si `Doc/Context` está vacío, lo rellena con `fs-dev:context-writer` |
+| `fs-dev:crear-documentacion` | Crea o completa la estructura de documentación (`Doc/`, `AGENTS.md`, `CLAUDE.md` y `.gitignore`) de un plugin, del core o de un repositorio de su ecosistema y, si `Doc/Context` está vacío, lo rellena con `fs-dev:context-writer` |
 | `fs-dev:crear-modelo` | Crea un modelo PHP con su clase y archivo XML de tabla |
 | `fs-dev:crear-controlador` | Crea controladores (ListController, EditController, PanelController) con su vista asociada |
 | `fs-dev:crear-extension` | Crea extensiones para modificar modelos o controladores sin tocar el código fuente |
@@ -249,10 +249,12 @@ Ninguno de estos comportamientos está prohibido: el informe no decide si el plu
 `scripts/create-doc-structure.py` no es un hook: se ejecuta a petición, desde la skill `fs-dev:crear-documentacion` o a mano.
 
 ```bash
-python3 fs-dev/scripts/create-doc-structure.py [<ruta_plugin_o_core>] [--check] [--json]
+python3 fs-dev/scripts/create-doc-structure.py [<ruta_plugin_core_o_repositorio>] [--check] [--json]
 ```
 
-Crea o completa, sin sobrescribir nada, `Doc/User`, `Doc/Dev`, `Doc/Context/README.md`, `Doc/Assets`, `Doc/forja.json`, `AGENTS.md`, `CLAUDE.md` (solo `@AGENTS.md`) y el `.gitignore`, con un `.gitkeep` en las carpetas vacías. Del `.gitignore` quita solo las reglas que impiden versionar la estructura (`CLAUDE.md`, `AGENTS.md`, `/.claude` entero o `.agents`) y añade las que faltan, incluidas `CLAUDE.local.md` y `AGENTS.override.md`. En `Doc/forja.json` añade las secciones `User` y `Dev` que falten y valida los datos de cada página (archivo, campos admitidos, tipos, longitudes máximas, color y página padre). Avisa como pendiente de lo que no resuelve solo: un `CLAUDE.md` con instrucciones propias, un `AGENTS.md` sin enlace a `Doc/`, un problema en `Doc/forja.json` o una regla que sigue ignorando la documentación según `git check-ignore`. `--check` solo informa. Devuelve `0` si la estructura queda completa, `1` si quedan pendientes (o falta algo con `--check`) y `2` si la ruta no es un plugin ni el core.
+Acepta un plugin (`facturascripts.ini`), el core (`Core/Kernel.php`) o, si no es ninguno, la raíz de un repositorio git del ecosistema (servidores, fsmaker, apps...). Un repositorio recibe la misma estructura, `Doc/forja.json` incluido, salvo en el `.gitignore`: solo se le añaden las reglas de IA, para no ignorar archivos que versiona (`*.lock`, `/vendor/`...).
+
+Crea o completa, sin sobrescribir nada, `Doc/User`, `Doc/Dev`, `Doc/Context/README.md`, `Doc/Assets`, `Doc/forja.json`, `AGENTS.md`, `CLAUDE.md` (solo `@AGENTS.md`) y el `.gitignore`, con un `.gitkeep` en las carpetas vacías. Del `.gitignore` quita solo las reglas que impiden versionar la estructura (`CLAUDE.md`, `AGENTS.md`, `/.claude` entero o `.agents`) y añade las que faltan, incluidas `CLAUDE.local.md` y `AGENTS.override.md`. En `Doc/forja.json` añade las secciones `User` y `Dev` que falten y valida los datos de cada página (archivo, campos admitidos, tipos, longitudes máximas, color y página padre). Avisa como pendiente de lo que no resuelve solo: un `CLAUDE.md` con instrucciones propias, un `AGENTS.md` sin enlace a `Doc/`, un problema en `Doc/forja.json` o una regla que sigue ignorando la documentación según `git check-ignore`. `--check` solo informa. Devuelve `0` si la estructura queda completa, `1` si quedan pendientes (o falta algo con `--check`) y `2` si la ruta no es un plugin, el core ni la raíz de un repositorio git.
 
 Además indica si `Doc/Context` está vacío (sin más archivos que el `README.md` de la plantilla): con una línea final en el texto y con `context_empty` en `--json`. No es un pendiente; la skill `fs-dev:crear-documentacion` lo usa para rellenar el contexto con `fs-dev:context-writer` la primera vez.
 
@@ -261,14 +263,16 @@ Además indica si `Doc/Context` está vacío (sin más archivos que el `README.m
 `scripts/doc-only-guard.py` no es un hook: lo usa la skill `fs-dev:context-writer` para garantizar que, al documentar, el código no cambia en ningún concepto.
 
 ```bash
-python3 fs-dev/scripts/doc-only-guard.py {start,check,stop,status} [<ruta_plugin_o_core>] [--json]
+python3 fs-dev/scripts/doc-only-guard.py {start,check,stop,status} [<ruta_plugin_core_o_repositorio>] [--json]
 ```
 
+Acepta un plugin o el core dentro de un repositorio git o la raíz de cualquier repositorio git del ecosistema.
+
 - `start` guarda en la carpeta de git del repositorio (`git rev-parse --git-path fs-ai-doc-only.json`, nunca en el árbol de trabajo) el commit actual y la huella de los archivos que ya tenían cambios. Mientras existe ese marcador, el hook de edición no actualiza el copyright ni ordena las clases de ese proyecto. Caduca a las 12 horas por si se queda olvidado.
-- `check` compara cada PHP con su versión de partida sin comentarios ni espacios (con el tokenizador de PHP si hay `php` en el PATH, o con uno propio aproximado si no) y avisa de los archivos que ya tenían cambios y se han vuelto a tocar y de cualquier otro archivo creado, borrado o modificado fuera de `Doc/`, `AGENTS.md`, `CLAUDE.md` y `.gitignore`. Sin `start` previo compara con `HEAD`.
+- `check` compara cada archivo de código con su versión de partida sin comentarios ni espacios: el PHP con el tokenizador de PHP si hay `php` en el PATH (o con uno propio aproximado si no), el Python con su árbol de `ast` sin docstrings y el JavaScript y TypeScript con un tokenizador propio aproximado (lista esos archivos en `approximate`). Avisa de los archivos que ya tenían cambios y se han vuelto a tocar y de cualquier otro archivo creado, borrado o modificado fuera de `Doc/`, `AGENTS.md`, `CLAUDE.md` y `.gitignore`. Sin `start` previo compara con `HEAD`.
 - `stop` borra el marcador y `status` dice si está activo.
 
-Devuelve `0` si todo está bien, `1` si `check` encuentra infracciones y `2` si la ruta no es un plugin ni el core dentro de un repositorio git.
+Devuelve `0` si todo está bien, `1` si `check` encuentra infracciones y `2` si la ruta no es un plugin ni el core dentro de un repositorio git, ni la raíz de un repositorio git.
 
 ### Capturas de la documentación
 
