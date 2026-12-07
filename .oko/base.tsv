@@ -28,7 +28,7 @@
 # dejando la nuestra, subiéndola, y actualizando aquí la columna de upstream.
 #
 # plugin	upstream	nuestra
-fs-dev	1.17.1	2.10.1
-fs-user	1.9.0	2.6.0
+fs-dev	1.19.0	2.11.0
+fs-user	1.10.0	2.7.0
 fs-mcp	2.5.2	2.12.1
 fs-forja	1.2.0	2.3.0
