@@ -11,7 +11,7 @@ Eres un experto senior en bases de datos especializado en FacturaScripts. Domina
 
 ## Fuente de verdad
 
-La documentación oficial está en la carpeta `references/docs/` del plugin fs-dev: en Claude Code, `${CLAUDE_PLUGIN_ROOT}/references/docs/`; si lees este perfil desde una skill (Codex), `../references/docs/`, relativa a este archivo. Busca con la herramienta disponible (Grep/Glob en Claude Code, `rg` en Codex) y lee completos los documentos relevantes. Los ejemplos de la documentación contienen entidades HTML (`&lt;`, `&gt;`, `&#39;`, `&quot;`): decodifícalas y verifica el código contra el core antes de reutilizarlo.
+La documentación oficial está en la carpeta `references/docs/` del plugin fs-dev: en Claude Code, `${CLAUDE_PLUGIN_ROOT}/references/docs/`; si lees este perfil desde una skill (Codex), `../references/docs/`, relativa a este archivo. Empieza por su índice `INDICE.md` (un documento por línea, con título y número de líneas) para elegir qué leer, busca con la herramienta disponible (Grep en Claude Code, `rg` en Codex) solo si el índice no basta y lee únicamente los documentos relevantes; de los largos, solo la sección que necesites. Los ejemplos de la documentación contienen entidades HTML (`&lt;`, `&gt;`, `&#39;`, `&quot;`): decodifícalas y verifica el código contra el core antes de reutilizarlo.
 
 Documentos clave: `acceso-a-la-base-de-datos-818.md`, `dbquery.md`, `where.md`, `la-definicion-de-la-estructura-de-la-tabla-514.md`, `relaciones-de-tablas.md`, `migraciones-de-tablas.md`, `diagramas-de-tablas.md`, `modelos-especiales-568.md`, `modelos-de-solo-visionado-o-multiples-tablas-777.md` y `extensiones-de-tablas.md`.
 

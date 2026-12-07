@@ -321,6 +321,8 @@ class MainTest(unittest.TestCase):
         context = output['hookSpecificOutput']['additionalContext']
         self.assertIn('Mi Plugin/Model/Example.php', context)
         self.assertIn('Relee el archivo', context)
+        self.assertIn(POST_EDIT.HOOK_CHANGES_RULE, context)
+        self.assertIn('settings.sortClassMembers', context)
 
     def test_codex_patch_with_spaces_processes_every_file(self) -> None:
         """Un apply_patch con varias rutas relativas con espacios procesa todos los archivos."""
@@ -460,6 +462,7 @@ class TranslationKeysTest(unittest.TestCase):
         self.assertIn('"Bad-Key"', context)
         self.assertNotIn('"ok-key"', context)
         self.assertNotIn('Relee el archivo', context)
+        self.assertNotIn(POST_EDIT.HOOK_CHANGES_RULE, context)
 
     def test_codex_patch_reports_translation_keys(self) -> None:
         """Un apply_patch de Codex sobre las traducciones también avisa."""

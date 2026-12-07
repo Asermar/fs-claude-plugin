@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Crea o completa la estructura de documentación de un plugin o del core de FacturaScripts.
+"""Crea o completa la estructura de documentación de un plugin, del core o de un repositorio de FacturaScripts.
 
 La estructura es la de los plugins fiscales (FiscalES, Facturae, InformeSII,
 Ticketbai y Verifactu):
@@ -23,6 +23,14 @@ Ticketbai y Verifactu):
 
 Las carpetas vacías reciben un ``.gitkeep`` para que git las suba.
 
+Además del core y sus plugins, admite los repositorios de su ecosistema que no
+son ninguno de los dos (servidores, herramientas como fsmaker, apps...): la
+raíz de cualquier repositorio git. Reciben la misma estructura, incluido
+``Doc/forja.json`` para poder publicar sus páginas en la web si se quiere, salvo
+en el ``.gitignore``: solo se añaden las reglas de IA, porque las de PHP de los
+plugins (``*.lock``, ``/vendor/``...) podrían ignorar archivos que el
+repositorio versiona.
+
 El informe indica además si ``Doc/Context/`` está vacío (sin más archivos que el
 ``README.md`` de la plantilla): es la señal para rellenarlo con la skill
 ``fs-dev:context-writer`` a partir del historial git y del código. No es un
@@ -38,12 +46,13 @@ que ignora la documentación) lo devuelve como pendiente.
 Uso:
     create-doc-structure.py [<ruta>] [--check] [--json]
 
-``<ruta>`` es la carpeta del plugin (con ``facturascripts.ini``) o del core (con
-``Core/Kernel.php``); por defecto, el directorio actual. ``--check`` solo
-informa de lo que falta, sin escribir nada.
+``<ruta>`` es la carpeta del plugin (con ``facturascripts.ini``), del core (con
+``Core/Kernel.php``) o la raíz de un repositorio git; por defecto, el directorio
+actual. ``--check`` solo informa de lo que falta, sin escribir nada.
 
 Código de salida: 0 si la estructura queda completa, 1 si quedan pendientes (o,
-con ``--check``, si falta algo) y 2 si la ruta no es un plugin ni el core.
+con ``--check``, si falta algo) y 2 si la ruta no es un plugin, el core ni la
+raíz de un repositorio git.
 """
 
 from __future__ import annotations
@@ -63,6 +72,18 @@ EMPTY_FOLDERS = ('Doc/User', 'Doc/Dev', 'Doc/Assets')
 # Archivos que se ignoran al decidir si una carpeta está vacía.
 IGNORED_FILES = {'.DS_Store', 'Thumbs.db'}
 
+# Reglas de IA del .gitignore: las únicas que se añaden en un repositorio que no es plugin ni core.
+GITIGNORE_AI = """# IA: lo local de Claude Code y de Codex no se versiona; sí sus skills (.agents/skills, con enlace desde .claude/skills)
+/.claude/*
+!/.claude/skills
+/.agents/*
+!/.agents/skills
+/CLAUDE.local.md
+/AGENTS.override.md
+__pycache__/
+"""
+
+# .gitignore completo de los plugins y del core: el de los plugins fiscales más las reglas de IA.
 GITIGNORE_TEMPLATE = """/node_modules/
 /vendor/
 .DS_Store
@@ -86,15 +107,7 @@ package-lock.json
 .vscode
 *.code-workspace
 
-# IA: lo local de Claude Code y de Codex no se versiona; sí sus skills (.agents/skills, con enlace desde .claude/skills)
-/.claude/*
-!/.claude/skills
-/.agents/*
-!/.agents/skills
-/CLAUDE.local.md
-/AGENTS.override.md
-__pycache__/
-"""
+""" + GITIGNORE_AI
 
 # Reglas que impedirían versionar AGENTS.md, CLAUDE.md, .agents o .claude/skills.
 GITIGNORE_CONFLICTS = {
@@ -174,7 +187,7 @@ decisiones) y dice qué archivo abrir para cada tema; no hace falta leerlo todo.
 | Ruta | Para quién | Qué guarda |
 |---|---|---|
 | [`Doc/User/`](Doc/User/) | Quien usa el programa | Páginas `.md` que explican cómo se usa |
-| [`Doc/Dev/`](Doc/Dev/) | Quien programa | Páginas `.md` que explican cómo personalizarlo desde otro plugin |
+| [`Doc/Dev/`](Doc/Dev/) | Quien programa | Páginas `.md` que explican {dev} |
 | [`Doc/Context/`](Doc/Context/) | El equipo y los agentes | Por qué el código es como es: las decisiones tomadas, con su índice en `README.md` |
 | [`Doc/Assets/`](Doc/Assets/) | Toda la documentación | Imágenes, vídeos y otros archivos enlazados desde las páginas |
 | [`Doc/forja.json`](Doc/forja.json) | La forja de facturascripts.com | Datos de cada página de `User` y `Dev` para publicarlas, y el id de su publicación |
@@ -194,13 +207,13 @@ decisiones) y dice qué archivo abrir para cada tema; no hace falta leerlo todo.
 
 @dataclass
 class Project:
-    """Plugin o core cuya documentación se prepara.
+    """Plugin, core o repositorio cuya documentación se prepara.
 
     Attributes:
-        root: carpeta raíz del plugin o del core.
-        kind: ``plugin`` o ``core``.
-        name: nombre del plugin o ``FacturaScripts`` para el core.
-        description: descripción del ``facturascripts.ini`` (vacía en el core).
+        root: carpeta raíz del plugin, del core o del repositorio.
+        kind: ``plugin``, ``core`` o ``repo`` (repositorio del ecosistema que no es plugin ni core).
+        name: nombre del plugin, ``FacturaScripts`` para el core o el nombre de la carpeta del repositorio.
+        description: descripción del ``facturascripts.ini`` (vacía en el core y en un repositorio).
     """
 
     root: Path
@@ -208,15 +221,31 @@ class Project:
     name: str
     description: str = ''
 
+    def label(self) -> str:
+        """Devuelve el tipo de proyecto para los mensajes: «plugin», «core» o «repositorio»."""
+        return {'plugin': 'plugin', 'core': 'core'}.get(self.kind, 'repositorio')
+
+    def gitignore_template(self) -> str:
+        """Devuelve las reglas del .gitignore que debe tener: completas o, en un repositorio, solo las de IA."""
+        return GITIGNORE_AI if self.kind == 'repo' else GITIGNORE_TEMPLATE
+
     def intro(self) -> str:
-        """Devuelve la primera frase de AGENTS.md: qué es el plugin o el core."""
+        """Devuelve la primera frase de AGENTS.md: qué es el plugin, el core o el repositorio."""
         if self.kind == 'core':
             return ('Core de **FacturaScripts**: ERP y programa de facturación de código abierto, ampliable '
                     'mediante plugins.')
+        if self.kind == 'repo':
+            return f'Repositorio **{self.name}** del ecosistema de FacturaScripts.'
         description = self.description.strip().rstrip('.')
         if not description or description == self.name:
             return f'Plugin **{self.name}** para FacturaScripts.'
         return f'Plugin **{self.name}** para FacturaScripts: {description}.'
+
+    def agents_md(self) -> str:
+        """Devuelve el AGENTS.md de la plantilla para este proyecto."""
+        dev = ('cómo está hecho y cómo ampliarlo o integrarse con él' if self.kind == 'repo'
+               else 'cómo personalizarlo desde otro plugin')
+        return AGENTS_TEMPLATE.format(intro=self.intro(), dev=dev)
 
 
 @dataclass
@@ -255,8 +284,22 @@ def read_ini_value(content: str, key: str) -> str:
     return value.strip()
 
 
+def git_toplevel(folder: Path) -> Path | None:
+    """Devuelve la raíz del repositorio git que contiene la carpeta, o ``None`` si no hay git o no es un repositorio."""
+    try:
+        result = subprocess.run(
+            ['git', '-C', str(folder), 'rev-parse', '--show-toplevel'],
+            capture_output=True, text=True, encoding='utf-8', errors='replace', check=False,
+        )
+    except OSError:
+        return None
+    if result.returncode != 0 or not result.stdout.strip():
+        return None
+    return Path(result.stdout.strip()).resolve()
+
+
 def detect_project(root: Path) -> Project | None:
-    """Detecta si la carpeta es un plugin o el core; devuelve ``None`` si no es ninguno."""
+    """Detecta si la carpeta es un plugin, el core o la raíz de un repositorio git; ``None`` si no es ninguno."""
     ini = root / 'facturascripts.ini'
     if ini.is_file():
         content = ini.read_text(encoding='utf-8', errors='replace')
@@ -264,6 +307,8 @@ def detect_project(root: Path) -> Project | None:
         return Project(root, 'plugin', name, read_ini_value(content, 'description'))
     if (root / 'Core' / 'Kernel.php').is_file():
         return Project(root, 'core', 'FacturaScripts')
+    if root.is_dir() and git_toplevel(root) == root.resolve():
+        return Project(root, 'repo', root.name)
     return None
 
 
@@ -302,12 +347,16 @@ def ensure_folders(project: Project, report: Report, check: bool) -> None:
             report.existing.append(f'{folder}/')
 
 
-def merge_gitignore(content: str) -> tuple[str, list[str], list[str]]:
+def merge_gitignore(content: str, template: str = GITIGNORE_TEMPLATE) -> tuple[str, list[str], list[str]]:
     """Quita las reglas que impiden versionar la estructura y añade las que faltan de la plantilla.
 
     Las reglas que faltan de una sección de la plantilla se insertan tras la última regla de esa sección que ya
     exista; si no hay ninguna, la sección se añade al final con su comentario. Devuelve el contenido nuevo, las
     reglas añadidas y las quitadas.
+
+    Args:
+        content: contenido actual del .gitignore.
+        template: reglas que debe tener; por defecto, las completas de los plugins y del core.
     """
     def same(line: str) -> str:
         # «/CLAUDE.local.md» y «CLAUDE.local.md» cubren el mismo archivo de la raíz
@@ -319,7 +368,7 @@ def merge_gitignore(content: str) -> tuple[str, list[str], list[str]]:
 
     added: list[str] = []
     blocks: list[list[str]] = []
-    for section in GITIGNORE_TEMPLATE.strip().split('\n\n'):
+    for section in template.strip().split('\n\n'):
         section_lines = section.splitlines()
         comment = section_lines[0] if section_lines[0].startswith('#') else ''
         rules = [line for line in section_lines if not line.startswith('#')]
@@ -351,11 +400,11 @@ def ensure_gitignore(project: Project, report: Report, check: bool) -> None:
     """Crea el .gitignore o lo completa con las reglas de la plantilla."""
     path = project.root / '.gitignore'
     if not path.exists():
-        write_file(project, '.gitignore', GITIGNORE_TEMPLATE, report, check)
+        write_file(project, '.gitignore', project.gitignore_template(), report, check)
         return
 
     content = path.read_text(encoding='utf-8', errors='replace')
-    merged, added, removed = merge_gitignore(content)
+    merged, added, removed = merge_gitignore(content, project.gitignore_template())
     report.gitignore_added.extend(added)
     report.gitignore_removed.extend(removed)
     if not added and not removed:
@@ -484,14 +533,7 @@ def check_ignored_paths(project: Project, report: Report) -> None:
     Solo se comprueba cuando la carpeta es la raíz de su repositorio git: un plugin sin repositorio propio dentro
     del core heredaría las reglas del core (``/Plugins/``) y daría falsos avisos.
     """
-    try:
-        toplevel = subprocess.run(
-            ['git', '-C', str(project.root), 'rev-parse', '--show-toplevel'],
-            capture_output=True, text=True, encoding='utf-8', errors='replace', check=False,
-        )
-    except OSError:
-        return
-    if toplevel.returncode != 0 or Path(toplevel.stdout.strip()).resolve() != project.root.resolve():
+    if git_toplevel(project.root) != project.root.resolve():
         return
 
     result = subprocess.run(
@@ -522,7 +564,7 @@ def build_structure(project: Project, check: bool = False) -> Report:
     ensure_folders(project, report, check)
     write_file(project, 'Doc/Context/README.md', CONTEXT_README_TEMPLATE.format(name=project.name), report, check)
     ensure_forja(project, report, check)
-    write_file(project, 'AGENTS.md', AGENTS_TEMPLATE.format(intro=project.intro()), report, check)
+    write_file(project, 'AGENTS.md', project.agents_md(), report, check)
     write_file(project, 'CLAUDE.md', '@AGENTS.md\n', report, check)
     ensure_gitignore(project, report, check)
     check_agent_files(project, report)
@@ -532,8 +574,9 @@ def build_structure(project: Project, check: bool = False) -> Report:
 
 def print_report(project: Project, report: Report, check: bool) -> None:
     """Muestra el informe en texto legible."""
-    tipo = 'core' if project.kind == 'core' else 'plugin'
-    print(f'Estructura de documentación del {tipo} {project.name} ({project.root})')
+    print(f'Estructura de documentación del {project.label()} {project.name} ({project.root})')
+    if project.kind == 'repo':
+        print('  · No es un plugin ni el core: del .gitignore solo se añaden las reglas de IA.')
     verb = 'Falta' if check else 'Creado'
     for path in report.created:
         print(f'  + {verb}: {path}')
@@ -570,15 +613,16 @@ def main(argv: list[str] | None = None) -> int:
     """Punto de entrada: crea o comprueba la estructura y devuelve el código de salida."""
     use_utf8_stdio()
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('path', nargs='?', default='.', help='carpeta del plugin o del core')
+    parser.add_argument('path', nargs='?', default='.',
+                        help='carpeta del plugin, del core o raíz de un repositorio git')
     parser.add_argument('--check', action='store_true', help='solo informa de lo que falta, sin escribir')
     parser.add_argument('--json', action='store_true', help='muestra el informe en JSON')
     args = parser.parse_args(argv)
 
     project = detect_project(Path(args.path).resolve())
     if project is None:
-        print(f'Error: {args.path} no es un plugin (facturascripts.ini) ni el core (Core/Kernel.php).',
-              file=sys.stderr)
+        print(f'Error: {args.path} no es un plugin (facturascripts.ini), el core (Core/Kernel.php) ni la raíz de '
+              'un repositorio git.', file=sys.stderr)
         return 2
 
     report = build_structure(project, args.check)

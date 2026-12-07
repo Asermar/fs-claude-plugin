@@ -2,10 +2,26 @@
 """Garantiza que un trabajo de documentación solo cambia documentación y comentarios.
 
 Lo usa la skill ``fs-dev:context-writer`` cuando rellena ``Doc/Context/`` y añade
-docblocks al código de un plugin o del core de FacturaScripts. El código no puede
-cambiar en ningún concepto: en los archivos PHP solo pueden cambiar comentarios
-y espacios, y fuera de ellos solo la documentación (``Doc/``, ``AGENTS.md``,
-``CLAUDE.md`` y ``.gitignore``).
+docblocks al código de un plugin o del core de FacturaScripts, o de un
+repositorio de su ecosistema que no es ninguno de los dos (la raíz de cualquier
+repositorio git: servidores, herramientas como fsmaker, apps...). El código no
+puede cambiar en ningún concepto: en los archivos de código solo pueden cambiar
+comentarios, docstrings y espacios, y fuera de ellos solo la documentación
+(``Doc/``, ``AGENTS.md``, ``CLAUDE.md`` y ``.gitignore``).
+
+Lenguajes que se comparan:
+
+- PHP: con el tokenizador de PHP (``php`` en el PATH), descartando comentarios y
+  espacios. Si no hay PHP, con un tokenizador propio que quita comentarios
+  respetando cadenas, y lo indica en el informe.
+- Python: con el árbol sintáctico de ``ast``, sin docstrings; los comentarios y
+  espacios no forman parte de él. Ojo: si el programa lee los docstrings en
+  tiempo de ejecución (``__doc__``), este cambio no se detecta.
+- JavaScript y TypeScript: con un tokenizador propio que quita los comentarios
+  ``//`` y ``/* */`` respetando cadenas; es aproximado (no distingue las
+  expresiones regulares literales) y se indica en el informe.
+
+Cualquier otro archivo cambiado fuera de la documentación es una infracción.
 
 Subcomandos:
 
@@ -23,20 +39,18 @@ Subcomandos:
 - ``stop <ruta>``: borra el marcador y devuelve el hook a su comportamiento normal.
 - ``status <ruta>``: indica si el modo está activo.
 
-El código de los PHP se compara con el tokenizador de PHP (``php`` en el PATH),
-descartando comentarios y espacios. Si no hay PHP, usa un tokenizador propio que
-quita comentarios respetando cadenas, y lo indica en el informe.
-
 Uso:
     doc-only-guard.py {start,check,stop,status} [<ruta>] [--json]
 
 Código de salida: 0 si todo está bien, 1 si ``check`` encuentra infracciones y 2
-si la ruta no es un plugin ni el core o no está en un repositorio git.
+si la ruta no es un plugin ni el core dentro de un repositorio git ni la raíz de
+un repositorio git.
 """
 
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import shutil
@@ -57,6 +71,12 @@ MARKER_MAX_AGE = 12 * 3600
 # Rutas de documentación, relativas a la raíz del proyecto, que se pueden cambiar libremente.
 DOC_FILES = ('AGENTS.md', 'CLAUDE.md', '.gitignore')
 DOC_FOLDERS = ('Doc/',)
+
+# Extensiones de JavaScript y TypeScript, que se comparan sin comentarios con el tokenizador propio.
+JS_SUFFIXES = ('.js', '.mjs', '.cjs', '.jsx', '.ts', '.mts', '.cts', '.tsx')
+
+# Extensiones de código en las que se pueden añadir comentarios o docstrings sin cambiar el código.
+CODE_SUFFIXES = ('.php', '.py') + JS_SUFFIXES
 
 # Programa PHP que imprime en JSON los tokens del archivo indicado, sin comentarios ni espacios.
 PHP_TOKENS = r'''
@@ -81,10 +101,10 @@ echo json_encode($out);
 
 @dataclass
 class Project:
-    """Plugin o core sobre el que se trabaja y su repositorio git.
+    """Plugin, core o repositorio sobre el que se trabaja y su repositorio git.
 
     Attributes:
-        root: carpeta raíz del plugin o del core.
+        root: carpeta raíz del plugin, del core o del repositorio.
         top: raíz del repositorio git que lo contiene.
         prefix: ruta de ``root`` relativa a ``top`` con ``/`` final, o vacía si coinciden.
         marker: ruta absoluta del marcador del modo «solo documentación».
@@ -108,15 +128,17 @@ class Result:
 
     Attributes:
         method: tokenizador usado para comparar el PHP (``php`` o ``python``).
-        documented: archivos PHP con cambios solo en comentarios.
+        documented: archivos de código con cambios solo en comentarios o docstrings.
         docs: archivos de documentación cambiados.
         violations: infracciones encontradas, con la ruta y el motivo.
+        approximate: archivos JavaScript o TypeScript comparados con el tokenizador aproximado.
     """
 
     method: str
     documented: list[str] = field(default_factory=list)
     docs: list[str] = field(default_factory=list)
     violations: list[dict] = field(default_factory=list)
+    approximate: list[str] = field(default_factory=list)
 
 
 def git(cwd: Path, *args: str, binary: bool = False) -> Optional[bytes | str]:
@@ -135,6 +157,11 @@ def is_project_root(root: Path) -> bool:
     return (root / 'facturascripts.ini').is_file() or (root / 'Core' / 'Kernel.php').is_file()
 
 
+def is_repo_root(root: Path, top: Path) -> bool:
+    """Indica si la carpeta es la raíz de su repositorio git (un repositorio que no es plugin ni core)."""
+    return root.resolve() == top
+
+
 def marker_path(folder: Path) -> Optional[Path]:
     """Devuelve la ruta absoluta del marcador en el repositorio de la carpeta, o ``None`` si no es git."""
     output = git(folder, 'rev-parse', '--git-path', MARKER_NAME)
@@ -145,14 +172,20 @@ def marker_path(folder: Path) -> Optional[Path]:
 
 
 def load_project(root: Path) -> Optional[Project]:
-    """Localiza el repositorio git del proyecto; devuelve ``None`` si no es un plugin o el core con git."""
-    if not is_project_root(root):
+    """Localiza el repositorio git del proyecto.
+
+    Devuelve ``None`` si no hay git o si la carpeta no es un plugin ni el core y tampoco es la raíz de su
+    repositorio: una subcarpeta cualquiera dejaría fuera parte del repositorio.
+    """
+    if not root.is_dir():
         return None
     top = git(root, 'rev-parse', '--show-toplevel')
     marker = marker_path(root)
     if not top or marker is None:
         return None
     top_path = Path(top.strip()).resolve()
+    if not is_project_root(root) and not is_repo_root(root, top_path):
+        return None
     prefix = root.resolve().relative_to(top_path).as_posix()
     return Project(root.resolve(), top_path, '' if prefix == '.' else prefix + '/', marker)
 
@@ -251,6 +284,20 @@ def strip_php_comments(source: str) -> str:
     ``//``, ``#`` (salvo ``#[`` de los atributos) y ``/* */`` como comentarios fuera
     de las cadenas con comillas simples, dobles o invertidas.
     """
+    return strip_comments(source, hash_comments=True)
+
+
+def strip_comments(source: str, hash_comments: bool) -> str:
+    """Quita los comentarios ``//`` y ``/* */`` respetando las cadenas y devuelve el código sin espacios.
+
+    Args:
+        source: código fuente.
+        hash_comments: trata también ``#`` como comentario de línea (PHP), salvo ``#[`` de los atributos. En
+            JavaScript es ``False``: ``#campo`` es un campo privado.
+
+    Returns:
+        El código sin comentarios ni espacios.
+    """
     out: list[str] = []
     index, length = 0, len(source)
     while index < length:
@@ -265,7 +312,7 @@ def strip_php_comments(source: str) -> str:
         elif pair == '/*':
             end = source.find('*/', index + 2)
             index = length if end < 0 else end + 2
-        elif pair == '//' or (char == '#' and pair != '#['):
+        elif pair == '//' or (hash_comments and char == '#' and pair != '#['):
             end = index
             while end < length and source[end] != '\n' and source[end:end + 2] != '?>':
                 end += 1
@@ -299,6 +346,34 @@ def php_signature(content: bytes, php: Optional[str]) -> Optional[str]:
     return strip_php_comments(content.decode('utf-8', errors='replace'))
 
 
+def python_signature(content: bytes) -> Optional[str]:
+    """Devuelve la firma del código Python sin docstrings, comentarios ni espacios, o ``None`` si no se analiza.
+
+    Compara el árbol de ``ast``, que no guarda comentarios ni espacios, tras quitar el docstring de los módulos,
+    clases y funciones (la primera instrucción del cuerpo cuando es una cadena literal).
+    """
+    try:
+        tree = ast.parse(content)
+    except (SyntaxError, ValueError):
+        return None
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and node.body:
+            first = node.body[0]
+            if (isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant)
+                    and isinstance(first.value.value, str)):
+                node.body = node.body[1:]
+    return ast.dump(tree, include_attributes=False)
+
+
+def code_signature(relative: str, content: bytes, php: Optional[str]) -> Optional[str]:
+    """Devuelve la firma del código según el lenguaje del archivo, o ``None`` si no se puede calcular."""
+    if relative.endswith('.py'):
+        return python_signature(content)
+    if relative.endswith(JS_SUFFIXES):
+        return strip_comments(content.decode('utf-8', errors='replace'), hash_comments=False)
+    return php_signature(content, php)
+
+
 def check(project: Project, php: Optional[str] = None) -> Result:
     """Compara el árbol de trabajo con el punto de partida y devuelve las infracciones."""
     marker = read_marker(project.marker)
@@ -320,23 +395,26 @@ def check(project: Project, php: Optional[str] = None) -> Result:
                 result.violations.append({'path': relative, 'reason': 'ya tenía cambios sin confirmar y se ha '
                                                                      'vuelto a modificar'})
             continue
-        if not relative.endswith('.php'):
+        if not relative.endswith(CODE_SUFFIXES):
             result.violations.append({'path': relative, 'reason': f'cambio fuera de la documentación ({status.strip()})'})
             continue
         if 'D' in status or not current.is_file():
-            result.violations.append({'path': relative, 'reason': 'archivo PHP borrado o movido'})
+            result.violations.append({'path': relative, 'reason': 'archivo de código borrado o movido'})
             continue
         original = git(project.top, 'show', f'{head}:{repo_path}', binary=True) if head else None
         if original is None:
-            result.violations.append({'path': relative, 'reason': 'archivo PHP nuevo: solo se puede documentar el '
-                                                                 'código que ya existe'})
+            result.violations.append({'path': relative, 'reason': 'archivo de código nuevo: solo se puede '
+                                                                 'documentar el código que ya existe'})
             continue
-        before = php_signature(original, php)
-        after = php_signature(current.read_bytes(), php)
+        if relative.endswith(JS_SUFFIXES):
+            result.approximate.append(relative)
+        before = code_signature(relative, original, php)
+        after = code_signature(relative, current.read_bytes(), php)
         if before is None or after is None:
             result.violations.append({'path': relative, 'reason': 'no se ha podido analizar el código'})
         elif before != after:
-            result.violations.append({'path': relative, 'reason': 'ha cambiado el código, no solo los comentarios'})
+            result.violations.append({'path': relative, 'reason': 'ha cambiado el código, no solo los comentarios '
+                                                                 'o docstrings'})
         else:
             result.documented.append(relative)
     return result
@@ -364,13 +442,15 @@ def main(argv: Optional[list[str]] = None) -> int:
     use_utf8_stdio()
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('command', choices=('start', 'check', 'stop', 'status'))
-    parser.add_argument('path', nargs='?', default='.', help='carpeta del plugin o del core')
+    parser.add_argument('path', nargs='?', default='.',
+                        help='carpeta del plugin, del core o raíz de un repositorio git')
     parser.add_argument('--json', action='store_true', help='muestra el resultado en JSON')
     args = parser.parse_args(argv)
 
     project = load_project(Path(args.path).expanduser().resolve())
     if project is None:
-        print(f'Error: {args.path} no es un plugin ni el core dentro de un repositorio git.', file=sys.stderr)
+        print(f'Error: {args.path} no es un plugin ni el core dentro de un repositorio git, ni la raíz de un '
+              'repositorio git.', file=sys.stderr)
         return 2
 
     if args.command == 'start':
@@ -392,12 +472,15 @@ def main(argv: Optional[list[str]] = None) -> int:
     else:
         result = check(project, shutil.which('php'))
         payload = {'method': result.method, 'documented': result.documented, 'docs': result.docs,
-                   'violations': result.violations}
-        text = [f'Comprobación del código con el tokenizador de {result.method}.']
+                   'violations': result.violations, 'approximate': result.approximate}
+        text = [f'Comprobación del código PHP con el tokenizador de {result.method}.']
         text.append(f'  Documentación cambiada: {len(result.docs)} archivos.')
-        text.append(f'  PHP con cambios solo en comentarios: {len(result.documented)} archivos.')
+        text.append(f'  Código con cambios solo en comentarios o docstrings: {len(result.documented)} archivos.')
         if result.method == 'python':
-            text.append('  Aviso: no hay php en el PATH; la comparación es aproximada.')
+            text.append('  Aviso: no hay php en el PATH; la comparación del PHP es aproximada.')
+        if result.approximate:
+            text.append(f'  Aviso: {len(result.approximate)} archivos JavaScript o TypeScript se han comparado con un '
+                        'tokenizador aproximado; revisa su diff.')
         for item in result.violations:
             text.append(f'  ! {item["path"]}: {item["reason"]}')
         if not result.violations:

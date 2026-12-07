@@ -1,28 +1,34 @@
 ---
 name: crear-documentacion
-description: Crea o completa la estructura de documentación de un plugin o del core de FacturaScripts (Doc/User, Doc/Dev, Doc/Context, Doc/Assets, Doc/forja.json, AGENTS.md, CLAUDE.md y .gitignore) y, si Doc/Context está vacío, lo rellena a partir del historial git y del código.
+description: Crea o completa la estructura de documentación (Doc/User, Doc/Dev, Doc/Context, Doc/Assets, Doc/forja.json, AGENTS.md, CLAUDE.md y .gitignore) de un plugin, del core de FacturaScripts o de un repositorio de su ecosistema (servidores, fsmaker, apps...) y, si Doc/Context está vacío, lo rellena a partir del historial git y del código.
 ---
 
 # Skill: Estructura de documentación de FacturaScripts
 
-Úsala cuando el usuario pida crear, completar o revisar la estructura de documentación de un plugin o del core
-(«créame la estructura de documentación», «añade la carpeta Doc», «prepara el plugin para Claude y Codex») y como
-parte de la creación de un plugin nuevo (`fs-dev:crear-plugin`).
+Úsala cuando el usuario pida crear, completar o revisar la estructura de documentación de un plugin, del core o de un
+repositorio de su ecosistema («créame la estructura de documentación», «añade la carpeta Doc», «prepara el plugin para
+Claude y Codex», «crea la documentación y el contexto de este repositorio») y como parte de la creación de un plugin
+nuevo (`fs-dev:crear-plugin`).
+
+Los repositorios del ecosistema son los que no son un plugin ni el core pero trabajan con ellos: servidores,
+herramientas como fsmaker, apps, conectores con otras tiendas... Siguen esta misma skill entera, incluido el paso 7,
+y reciben la misma estructura, también `Doc/forja.json` (por si se publican sus páginas en la web). La única
+diferencia la aplica el script: del `.gitignore` solo reciben las reglas de IA.
 
 ## La estructura
 
 Es la de los plugins fiscales (FiscalES, Facturae, InformeSII, Ticketbai y Verifactu):
 
 ```
-<Plugin o core>/
+<Plugin, core o repositorio>/
 ├── Doc/
 │   ├── User/          # páginas .md de uso para usuarios
-│   ├── Dev/           # páginas .md para personalizarlo desde otro plugin (programadores)
+│   ├── Dev/           # páginas .md para personalizarlo desde otro plugin o integrarse con él (programadores)
 │   ├── Context/       # el porqué del código: decisiones, temas, normativa...
 │   │   └── README.md  # índice de Context: qué hay en cada archivo
 │   ├── Assets/        # imágenes, vídeos y archivos enlazados desde la documentación
 │   └── forja.json     # páginas y sus datos para publicarlas en la forja de facturascripts.com
-├── AGENTS.md          # descripción breve del plugin y enlace a Doc/
+├── AGENTS.md          # descripción breve del plugin, el core o el repositorio y enlace a Doc/
 ├── CLAUDE.md          # solo contiene la línea @AGENTS.md
 └── .gitignore
 ```
@@ -39,7 +45,8 @@ Es la de los plugins fiscales (FiscalES, Facturae, InformeSII, Ticketbai y Verif
 - El `.gitignore` ignora lo mismo que los plugins fiscales, incluidos `/CLAUDE.local.md` y `/AGENTS.override.md`,
   que son las instrucciones locales de cada persona en Claude Code y Codex. No ignora `AGENTS.md`, `CLAUDE.md` ni
   `Doc/`; de `.claude/` y `.agents/` solo ignora lo local (`/.claude/*` y `/.agents/*`, con las excepciones
-  `!/.claude/skills` y `!/.agents/skills`).
+  `!/.claude/skills` y `!/.agents/skills`). En un repositorio del ecosistema solo se añaden estas reglas de IA: las
+  de los plugins (`*.lock`, `/vendor/`, `package-lock.json`...) podrían ignorar archivos que el repositorio versiona.
 
 Al iniciar una sesión en una instalación de FacturaScripts, el hook `SessionStart` de fs-dev recuerda que el core y
 cada plugin pueden tener este árbol y da las rutas del `AGENTS.md` y del índice de `Doc/Context/` que existan en el
@@ -123,13 +130,16 @@ Bash: resuelve antes la ruta absoluta del script y úsala entre comillas. En los
 carpeta del script.
 
 ```bash
-python3 "<scripts>/create-doc-structure.py" "<ruta del plugin o del core>" --check
-python3 "<scripts>/create-doc-structure.py" "<ruta del plugin o del core>"
+python3 "<scripts>/create-doc-structure.py" "<raíz>" --check
+python3 "<scripts>/create-doc-structure.py" "<raíz>"
 ```
 
 En Windows, `python3` suele ser el alias de la Microsoft Store y no ejecuta nada: usa `py -3` (o `python`) en su lugar.
 
-- Detecta un plugin por su `facturascripts.ini` y el core por `Core/Kernel.php`; en otra carpeta termina con código 2.
+- Detecta un plugin por su `facturascripts.ini` y el core por `Core/Kernel.php`. Si no es ninguno de los dos y la
+  carpeta es la raíz de un repositorio git, la trata como un repositorio del ecosistema (`kind: repo` en `--json`):
+  crea la misma estructura, pero del `.gitignore` solo añade las reglas de IA. En cualquier otra carpeta (una
+  subcarpeta, una carpeta sin git) termina con código 2.
 - `--check` solo informa de lo que falta. `--json` devuelve el informe en JSON.
 - Del `.gitignore` quita solo las reglas que impiden versionar la estructura (`CLAUDE.md`, `AGENTS.md`, `/.claude`
   entero, `.agents`) y añade las que faltan dentro de su sección (o al final, con su comentario, si la sección no
@@ -142,8 +152,10 @@ En Windows, `python3` suele ser el alias de la Microsoft Store y no ejecuta nada
 
 ## Pasos
 
-1. Localiza la raíz: la carpeta del plugin (`Plugins/<Plugin>`) o la del core. Si el usuario no la indica y el
-   directorio actual no es ninguna de las dos, pregúntale.
+1. Localiza la raíz: la carpeta del plugin (`Plugins/<Plugin>`), la del core o, en un repositorio del ecosistema, la
+   raíz del repositorio git (`git rev-parse --show-toplevel`). Si el usuario no la indica y el directorio actual no es
+   ninguna de ellas, pregúntale. Si el script termina con código 2, no montes la estructura a mano: pregunta al
+   usuario cuál es la raíz.
 2. Ejecuta el script con `--check` y resume al usuario lo que se va a crear y qué reglas del `.gitignore` cambian.
 3. Ejecuta el script sin `--check`.
 4. Resuelve los pendientes:
@@ -157,15 +169,19 @@ En Windows, `python3` suele ser el alias de la Microsoft Store y no ejecuta nada
      claro qué página o valor quería.
    - **Una regla del `.gitignore` ignora `Doc/`** (por ejemplo `/doc/` en el core, que con `core.ignoreCase` también
      ignora `Doc/`): explica el conflicto y pregunta al usuario antes de quitarla o añadir una excepción.
-5. Si el script creó `AGENTS.md`, revisa su primera frase: debe decir en una o dos frases qué hace el plugin. Tómalo
-   del `README.md`, del `facturascripts.ini` o del código, y no lo alargues: el detalle va en `Doc/`.
+5. Si el script creó `AGENTS.md`, revisa su primera frase: debe decir en una o dos frases qué hace el plugin, el core
+   o el repositorio (en un repositorio, la plantilla solo dice su nombre: complétala siempre). Tómalo del `README.md`,
+   del `facturascripts.ini`, de los manifiestos (`composer.json`, `package.json`...) o del código, y no lo alargues:
+   el detalle va en `Doc/`.
 6. Repite el script con `--check` para confirmar que la estructura queda completa y resume los cambios.
 7. **Rellena el contexto si está vacío.** Si el informe dice que `Doc/Context` está vacío (`context_empty` en
    `--json`), que es lo normal la primera vez que se crea la estructura, sigue sin esperar a que el usuario lo pida
    con la skill `fs-dev:context-writer`: lee el historial git del más antiguo al más nuevo y el código, escribe
-   `Doc/Context/` y completa los docblocks que faltan sin cambiar el código. Sáltatelo solo si el usuario ha pedido
-   expresamente únicamente la estructura, o si el plugin no tiene todavía código ni commits (un plugin recién
-   creado): entonces dilo en el resumen. En el core, `context-writer` no añade docblocks salvo que el usuario lo pida.
+   `Doc/Context/` y completa los docblocks que faltan sin cambiar el código. En Claude Code, delega en el agente
+   `fs-dev:context-writer`; no escribas `Doc/Context/` tú mismo ni con agentes genéricos. Vale igual para un
+   repositorio del ecosistema. Sáltatelo solo si el usuario ha pedido expresamente únicamente la estructura, o si el
+   proyecto no tiene todavía código ni commits (un plugin recién creado): entonces dilo en el resumen. En el core,
+   `context-writer` no añade docblocks salvo que el usuario lo pida.
 
 No escribas páginas de `Doc/User` o `Doc/Dev` ni rellenes `forja.json` salvo que el usuario lo pida.
 Para escribir una página de `Doc/User` o `Doc/Dev` con sus capturas, usa la skill `fs-dev:docs-writer`, y para

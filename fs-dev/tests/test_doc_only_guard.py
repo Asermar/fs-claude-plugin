@@ -214,6 +214,10 @@ class GuardTest(unittest.TestCase):
         self.envio.write_text(DOCUMENTED.replace('return', 'return !'), encoding='utf-8')
         self.assertEqual(1, len(self.check(PHP).violations))
 
+    def test_una_subcarpeta_que_no_es_plugin_no_es_un_proyecto(self) -> None:
+        """Una carpeta del repositorio que no es su raíz, ni un plugin ni el core, devuelve 2."""
+        self.assertEqual(2, run_main('check', str(self.plugin / 'Model'))[0])
+
     def test_falla_fuera_de_un_repositorio(self) -> None:
         """Sin git o fuera de un plugin devuelve 2."""
         with tempfile.TemporaryDirectory() as directory:
@@ -222,6 +226,148 @@ class GuardTest(unittest.TestCase):
             (plugin / 'facturascripts.ini').write_text("name = 'SinGit'\n", encoding='utf-8')
             self.assertEqual(2, run_main('check', str(plugin))[0])
             self.assertEqual(2, run_main('check', directory)[0])
+
+
+# Módulo de Python de partida, sin documentar.
+PY_ORIGINAL = """import os
+
+
+def ruta(nombre):
+    return os.path.join('/tmp', nombre)  # sin docstring
+
+
+class Cola:
+    def poner(self, valor):
+        return valor
+"""
+
+# El mismo módulo con docstrings y comentarios: el código no cambia.
+PY_DOCUMENTED = '''"""Utilidades de la cola de trabajos."""
+import os
+
+
+def ruta(nombre):
+    """Devuelve la ruta temporal del archivo.
+
+    Args:
+        nombre: nombre del archivo.
+    """
+    # la carpeta temporal es fija
+    return os.path.join('/tmp', nombre)  # sin docstring
+
+
+class Cola:
+    """Cola de trabajos en memoria."""
+
+    def poner(self, valor):
+        """Añade un valor y lo devuelve."""
+        return valor
+'''
+
+# Módulo de JavaScript de partida, con un campo privado (#total) que no es un comentario.
+JS_ORIGINAL = """export class Pedido {
+  #total = 0;
+  sumar(importe) {
+    const url = 'https://example.com/#/a'; // la cadena lleva //
+    this.#total += importe;
+    return this.#total;
+  }
+}
+"""
+
+# El mismo módulo con JSDoc y comentarios.
+JS_DOCUMENTED = """/**
+ * Pedido de la tienda.
+ */
+export class Pedido {
+  #total = 0;
+  /**
+   * Suma un importe al total.
+   * @param {number} importe Importe que se suma.
+   * @returns {number} El total.
+   */
+  sumar(importe) {
+    const url = 'https://example.com/#/a'; // la cadena lleva //
+    /* acumula */ this.#total += importe;
+    return this.#total;
+  }
+}
+"""
+
+
+class RepositoryTest(unittest.TestCase):
+    """Repositorio del ecosistema que no es plugin ni core, con Python y JavaScript."""
+
+    def setUp(self) -> None:
+        """Crea un repositorio con un módulo de Python, uno de JavaScript y un commit inicial."""
+        self.directory = tempfile.TemporaryDirectory()
+        self.repo = Path(self.directory.name) / 'ai-server'
+        (self.repo / 'api').mkdir(parents=True)
+        (self.repo / 'api' / 'cola.py').write_text(PY_ORIGINAL, encoding='utf-8')
+        (self.repo / 'pedido.js').write_text(JS_ORIGINAL, encoding='utf-8')
+        (self.repo / 'config.yml').write_text('modo: produccion\n', encoding='utf-8')
+        git(self.repo, 'init', '-q')
+        git(self.repo, 'add', '.')
+        git(self.repo, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-q', '-m', 'inicio')
+
+    def tearDown(self) -> None:
+        """Borra la carpeta temporal."""
+        self.directory.cleanup()
+
+    def check(self) -> 'GUARD.Result':
+        """Comprueba el repositorio sin PHP."""
+        project = GUARD.load_project(self.repo)
+        assert project is not None
+        return GUARD.check(project)
+
+    def test_la_raiz_del_repositorio_es_un_proyecto(self) -> None:
+        """start funciona en la raíz de un repositorio que no es plugin ni core."""
+        code, _ = run_main('start', str(self.repo))
+        self.assertEqual(0, code)
+        self.assertTrue((self.repo / '.git' / GUARD.MARKER_NAME).is_file())
+        run_main('stop', str(self.repo))
+
+    def test_docstrings_y_jsdoc_pasan(self) -> None:
+        """Docstrings en Python y JSDoc en JavaScript no son infracciones; el JS se marca como aproximado."""
+        run_main('start', str(self.repo))
+        (self.repo / 'api' / 'cola.py').write_text(PY_DOCUMENTED, encoding='utf-8')
+        (self.repo / 'pedido.js').write_text(JS_DOCUMENTED, encoding='utf-8')
+        result = self.check()
+        self.assertEqual([], result.violations)
+        self.assertEqual(['api/cola.py', 'pedido.js'], result.documented)
+        self.assertEqual(['pedido.js'], result.approximate)
+        code, output = run_main('check', str(self.repo))
+        self.assertEqual(0, code)
+        self.assertIn('tokenizador aproximado', output)
+
+    def test_cambiar_codigo_python_o_js_es_infraccion(self) -> None:
+        """Un cambio de instrucción en Python o JavaScript se detecta aunque vaya con docstrings."""
+        run_main('start', str(self.repo))
+        (self.repo / 'api' / 'cola.py').write_text(PY_DOCUMENTED.replace("'/tmp'", "'/var/tmp'"), encoding='utf-8')
+        (self.repo / 'pedido.js').write_text(JS_DOCUMENTED.replace('+= importe', '-= importe'), encoding='utf-8')
+        (self.repo / 'config.yml').write_text('modo: pruebas\n', encoding='utf-8')
+        paths = sorted(item['path'] for item in self.check().violations)
+        self.assertEqual(['api/cola.py', 'config.yml', 'pedido.js'], paths)
+
+    def test_python_que_no_compila_es_infraccion(self) -> None:
+        """Si el Python deja de compilar, no se puede comparar y cuenta como infracción."""
+        (self.repo / 'api' / 'cola.py').write_text(PY_ORIGINAL + 'def roto(:\n', encoding='utf-8')
+        reasons = [item['reason'] for item in self.check().violations]
+        self.assertEqual(['no se ha podido analizar el código'], reasons)
+
+    def test_python_signature_ignora_solo_docstrings(self) -> None:
+        """Una cadena que no es la primera instrucción del cuerpo sí es código."""
+        self.assertEqual(GUARD.python_signature(PY_ORIGINAL.encode()), GUARD.python_signature(PY_DOCUMENTED.encode()))
+        moved = PY_ORIGINAL.replace("        return valor", "        valor = valor\n        'no es docstring'\n"
+                                    "        return valor")
+        self.assertNotEqual(GUARD.python_signature(PY_ORIGINAL.encode()), GUARD.python_signature(moved.encode()))
+
+    def test_en_javascript_la_almohadilla_no_es_comentario(self) -> None:
+        """#total es un campo privado: quitarlo es un cambio de código."""
+        self.assertNotEqual(GUARD.strip_comments(JS_ORIGINAL, hash_comments=False),
+                            GUARD.strip_comments(JS_ORIGINAL.replace('this.#total += importe;', ''),
+                                                 hash_comments=False))
+        self.assertIn('#total', GUARD.strip_comments(JS_ORIGINAL, hash_comments=False))
 
 
 if __name__ == '__main__':
