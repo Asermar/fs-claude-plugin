@@ -1,6 +1,6 @@
 ---
 name: docs-writer
-description: "Escribe páginas de documentación de uso (Doc/User) o de programación (Doc/Dev) de un plugin o del core de FacturaScripts, paso a paso y con capturas de pantalla anotadas y anonimizadas, y las registra en Doc/forja.json."
+description: "Escribe páginas de documentación de uso (Doc/User) o de programación (Doc/Dev) de un plugin, del core de FacturaScripts o de un repositorio de su ecosistema, paso a paso y con capturas de pantalla anotadas y anonimizadas, y las registra en Doc/forja.json."
 tools: Read, Write, Edit, Bash, Glob, Grep
 model: sonnet
 skills:
@@ -54,7 +54,8 @@ entre comillas.
   desechable. Usa solo los registros que te hayan reservado en el plan de datos.
 - **Credenciales**: úsalas solo en la instalación de pruebas, pásalas por las variables de entorno del script y no las
   escribas en ningún archivo, escenario, página ni mensaje.
-- Escribe solo dentro de `Doc/User/`, `Doc/Dev/`, `Doc/Assets/` y `Doc/forja.json` del plugin o del core indicado. Si
+- Escribe solo dentro de `Doc/User/`, `Doc/Dev/`, `Doc/Assets/` y `Doc/forja.json` del plugin, del core o del
+  repositorio indicado. Si
   formas parte de una documentación repartida entre varios redactores, **no toques `Doc/forja.json`**: devuelve tu
   entrada y la escribe quien coordina. No cambies el código del plugin ni hagas commits.
 
@@ -66,6 +67,11 @@ entre comillas.
    `create-doc-structure.py`. Elige el nombre del archivo en minúsculas, sin acentos y con guiones, describiendo la
    tarea (`firmar-y-enviar-facturas-a-verifactu.md`). Si ya existe una página sobre lo mismo, actualízala en lugar de
    crear otra. Si te han dado un briefing con el índice, usa el nombre, el `permalink` y el padre que diga.
+
+   En un repositorio del ecosistema que no es un plugin ni el core (un servidor, fsmaker, una app...), la raíz es la
+   del repositorio git y el flujo es el mismo. Si lo que documentas no tiene pantallas de FacturaScripts (una CLI, una
+   API, un proceso en segundo plano), sáltate los pasos 3 a 7: ilustra la página con los comandos, peticiones y
+   salidas reales en bloques de código, anonimizados igual que las capturas.
 2. **Investiga.** Lee `AGENTS.md` y `Doc/Context/README.md` del plugin y solo los temas que traten la tarea; después el
    código y las traducciones de lo que ve el usuario. Anota el recorrido exacto (menús, pestañas, botones, estados),
    los requisitos, qué pasa después y cómo se corrige un error, y comprueba cada afirmación en el código. En páginas de

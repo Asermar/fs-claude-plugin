@@ -1,6 +1,6 @@
 ---
 name: docs-writer
-description: Escribe una página de documentación de uso o de programación de un plugin o del core de FacturaScripts, paso a paso, con capturas anotadas y anonimizadas, y la registra en Doc/forja.json.
+description: Escribe una página de documentación de uso o de programación de un plugin, del core de FacturaScripts o de un repositorio de su ecosistema, paso a paso, con capturas anotadas y anonimizadas, y la registra en Doc/forja.json.
 ---
 
 # Redacción de documentación con capturas
@@ -10,6 +10,9 @@ firmar una factura», «documenta cómo se configura...», «escribe la página 
 documentación de un plugin. Cada página va en `Doc/User/` (uso) o `Doc/Dev/` (programación), sus capturas en
 `Doc/Assets/<nombre-de-la-página>/` y sus datos en `Doc/forja.json`. Para crear o revisar solo la estructura de
 `Doc/`, usa `fs-dev:crear-documentacion`.
+
+Sirve también para los repositorios del ecosistema que no son un plugin ni el core (servidores, fsmaker, apps...): lo
+que no tiene pantallas de FacturaScripts se ilustra con comandos y salidas reales en lugar de capturas.
 
 Usa como instrucciones de especialidad el perfil [`../../agents/docs-writer.md`](../../agents/docs-writer.md) y léelo
 completo antes de actuar, junto con la [guía de estilo](../../references/documentacion/guia-de-estilo.md), el
