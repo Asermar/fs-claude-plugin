@@ -310,7 +310,9 @@ def strip_comments(source: str, hash_comments: bool) -> str:
     de ``<?php ... ?>`` se copian tal cual, con sus espacios: no tienen comentarios, y quitar algo de ellos dejaría
     fuera de la comparación un cambio de código. Una ``\\`` fuera de una cadena se copia con el carácter siguiente,
     para que ``\\/`` no abra un comentario. Si una de esas piezas se reconoce mal, sobra texto en la comparación
-    (un falso aviso), pero no falta.
+    (un falso aviso), pero no falta, salvo en el límite que describe el docstring del módulo: una expresión regular
+    tras ``)`` o tras un identificador no se reconoce, y una ``//`` sin escapar dentro de su ``[...]`` sigue abriendo
+    un comentario (``if (x) /[//]/.test(s) && ok()``).
 
     Returns:
         El código sin comentarios ni espacios.
