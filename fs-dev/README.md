@@ -24,7 +24,7 @@ Las skills se activan solas cuando la petición encaja con su descripción. Para
 | Skill | Descripción |
 |---|---|
 | `fs-dev:crear-plugin` | Crea la estructura completa de un nuevo plugin con todos los archivos necesarios |
-| `fs-dev:crear-documentacion` | Crea o completa la estructura de documentación (`Doc/`, `AGENTS.md`, `CLAUDE.md` y `.gitignore`) de un plugin o del core y, si `Doc/Context` está vacío, lo rellena con `fs-dev:context-writer` |
+| `fs-dev:crear-documentacion` | Crea o completa la estructura de documentación (`Doc/`, `AGENTS.md`, `CLAUDE.md` y `.gitignore`) de un plugin, del core o de un repositorio de su ecosistema y, si `Doc/Context` está vacío, lo rellena con `fs-dev:context-writer` |
 | `fs-dev:crear-modelo` | Crea un modelo PHP con su clase y archivo XML de tabla |
 | `fs-dev:crear-controlador` | Crea controladores (ListController, EditController, PanelController) con su vista asociada |
 | `fs-dev:crear-extension` | Crea extensiones para modificar modelos o controladores sin tocar el código fuente |
@@ -155,6 +155,7 @@ El plugin ejecuta un hook `PostToolUse` secuencial tras cada escritura o edició
 
 - **Nunca bloquea:** sale siempre con código 0 y deja los errores y avisos en stderr.
 - **Avisa al modelo:** si modifica un archivo, devuelve `hookSpecificOutput.additionalContext` para que el modelo lo relea antes de volver a editarlo. Si no cambia nada, no escribe en stdout.
+- **Sus cambios son intencionados:** el aviso (y el contexto de `SessionStart`) indica al modelo que conserve la ordenación y el copyright aunque la edición pedida sea mínima y la clase acabe reordenada entera, y que no los revierta ni esquive el hook con scripts u otras vías de escritura. Para evitarlo, desactiva `sortClassMembers` o `updateCopyright` en `~/.fs-ai.json` (ver [Configuración personalizada](#configuración-personalizada-fs-aijson)) o pídeselo expresamente al modelo para ese archivo.
 - **Respeta el formato:** conserva los finales de línea (LF o CRLF) y el BOM, y no modifica los archivos que no son UTF-8 válido.
 - **Rutas portables:** en el aviso al modelo, las rutas relativas usan siempre `/`, también en Windows.
 - **Respeta el modo «solo documentación»:** no toca los archivos de un proyecto mientras `scripts/doc-only-guard.py start` esté activo en su repositorio (ver [Protección «solo documentación»](#protección-solo-documentación)).
@@ -248,10 +249,12 @@ Ninguno de estos comportamientos está prohibido: el informe no decide si el plu
 `scripts/create-doc-structure.py` no es un hook: se ejecuta a petición, desde la skill `fs-dev:crear-documentacion` o a mano.
 
 ```bash
-python3 fs-dev/scripts/create-doc-structure.py [<ruta_plugin_o_core>] [--check] [--json]
+python3 fs-dev/scripts/create-doc-structure.py [<ruta_plugin_core_o_repositorio>] [--check] [--json]
 ```
 
-Crea o completa, sin sobrescribir nada, `Doc/User`, `Doc/Dev`, `Doc/Context/README.md`, `Doc/Assets`, `Doc/forja.json`, `AGENTS.md`, `CLAUDE.md` (solo `@AGENTS.md`) y el `.gitignore`, con un `.gitkeep` en las carpetas vacías. Del `.gitignore` quita solo las reglas que impiden versionar la estructura (`CLAUDE.md`, `AGENTS.md`, `/.claude` entero o `.agents`) y añade las que faltan, incluidas `CLAUDE.local.md` y `AGENTS.override.md`. En `Doc/forja.json` añade las secciones `User` y `Dev` que falten y valida los datos de cada página (archivo, campos admitidos, tipos, longitudes máximas, color y página padre). Avisa como pendiente de lo que no resuelve solo: un `CLAUDE.md` con instrucciones propias, un `AGENTS.md` sin enlace a `Doc/`, un problema en `Doc/forja.json` o una regla que sigue ignorando la documentación según `git check-ignore`. `--check` solo informa. Devuelve `0` si la estructura queda completa, `1` si quedan pendientes (o falta algo con `--check`) y `2` si la ruta no es un plugin ni el core.
+Acepta un plugin (`facturascripts.ini`), el core (`Core/Kernel.php`) o, si no es ninguno, la raíz de un repositorio git del ecosistema (servidores, fsmaker, apps...). Un repositorio recibe la misma estructura, `Doc/forja.json` incluido, salvo en el `.gitignore`: solo se le añaden las reglas de IA, para no ignorar archivos que versiona (`*.lock`, `/vendor/`...).
+
+Crea o completa, sin sobrescribir nada, `Doc/User`, `Doc/Dev`, `Doc/Context/README.md`, `Doc/Assets`, `Doc/forja.json`, `AGENTS.md`, `CLAUDE.md` (solo `@AGENTS.md`) y el `.gitignore`, con un `.gitkeep` en las carpetas vacías. Del `.gitignore` quita solo las reglas que impiden versionar la estructura (`CLAUDE.md`, `AGENTS.md`, `/.claude` entero o `.agents`) y añade las que faltan, incluidas `CLAUDE.local.md` y `AGENTS.override.md`. En `Doc/forja.json` añade las secciones `User` y `Dev` que falten y valida los datos de cada página (archivo, campos admitidos, tipos, longitudes máximas, color y página padre). Avisa como pendiente de lo que no resuelve solo: un `CLAUDE.md` con instrucciones propias, un `AGENTS.md` sin enlace a `Doc/`, un problema en `Doc/forja.json` o una regla que sigue ignorando la documentación según `git check-ignore`. `--check` solo informa. Devuelve `0` si la estructura queda completa, `1` si quedan pendientes (o falta algo con `--check`) y `2` si la ruta no es un plugin, el core ni la raíz de un repositorio git.
 
 Además indica si `Doc/Context` está vacío (sin más archivos que el `README.md` de la plantilla): con una línea final en el texto y con `context_empty` en `--json`. No es un pendiente; la skill `fs-dev:crear-documentacion` lo usa para rellenar el contexto con `fs-dev:context-writer` la primera vez.
 
@@ -260,14 +263,16 @@ Además indica si `Doc/Context` está vacío (sin más archivos que el `README.m
 `scripts/doc-only-guard.py` no es un hook: lo usa la skill `fs-dev:context-writer` para garantizar que, al documentar, el código no cambia en ningún concepto.
 
 ```bash
-python3 fs-dev/scripts/doc-only-guard.py {start,check,stop,status} [<ruta_plugin_o_core>] [--json]
+python3 fs-dev/scripts/doc-only-guard.py {start,check,stop,status} [<ruta_plugin_core_o_repositorio>] [--json]
 ```
 
+Acepta un plugin o el core dentro de un repositorio git o la raíz de cualquier repositorio git del ecosistema.
+
 - `start` guarda en la carpeta de git del repositorio (`git rev-parse --git-path fs-ai-doc-only.json`, nunca en el árbol de trabajo) el commit actual y la huella de los archivos que ya tenían cambios. Mientras existe ese marcador, el hook de edición no actualiza el copyright ni ordena las clases de ese proyecto. Caduca a las 12 horas por si se queda olvidado.
-- `check` compara cada PHP con su versión de partida sin comentarios ni espacios (con el tokenizador de PHP si hay `php` en el PATH, o con uno propio aproximado si no) y avisa de los archivos que ya tenían cambios y se han vuelto a tocar y de cualquier otro archivo creado, borrado o modificado fuera de `Doc/`, `AGENTS.md`, `CLAUDE.md` y `.gitignore`. Sin `start` previo compara con `HEAD`.
+- `check` compara cada archivo de código con su versión de partida sin comentarios ni espacios: el PHP con el tokenizador de PHP si hay `php` en el PATH (o con uno propio aproximado si no), el Python con su árbol de `ast` sin docstrings y el JavaScript y TypeScript con un tokenizador propio aproximado (lista esos archivos en `approximate`). Avisa de los archivos que ya tenían cambios y se han vuelto a tocar y de cualquier otro archivo creado, borrado o modificado fuera de `Doc/`, `AGENTS.md`, `CLAUDE.md` y `.gitignore`. Sin `start` previo compara con `HEAD`.
 - `stop` borra el marcador y `status` dice si está activo.
 
-Devuelve `0` si todo está bien, `1` si `check` encuentra infracciones y `2` si la ruta no es un plugin ni el core dentro de un repositorio git.
+Devuelve `0` si todo está bien, `1` si `check` encuentra infracciones y `2` si la ruta no es un plugin ni el core dentro de un repositorio git, ni la raíz de un repositorio git.
 
 ### Capturas de la documentación
 
@@ -278,6 +283,18 @@ FS_DOC_USER='<usuario>' FS_DOC_PASSWORD='<contraseña>' python3 fs-dev/scripts/d
 ```
 
 Abre Google Chrome, Chromium o Microsoft Edge sin interfaz con un perfil temporal (sin dependencias de Python; en Linux y macOS por la tubería de DevTools y en Windows por un WebSocket local), inicia sesión en la instalación de pruebas con las credenciales de las variables de entorno, ejecuta los pasos de cada pantalla y guarda un PNG por captura. Antes de capturar oculta la barra de depuración, sustituye por valores ficticios los nombres, NIF, emails, teléfonos, direcciones e IBAN (por campo, por columna y por patrón, siempre con el mismo valor ficticio para el mismo valor real), desenfoca los QR, dibuja las marcas (recuadro, número, flecha y nota) y recorta. Si queda algún dato personal visible, no guarda la imagen. Bloquea los clics que pueden cambiar datos salvo que el paso lo permita expresamente. `--scan` lista los controles de cada pantalla con su selector. Devuelve `0` si todo va bien, `1` si falla alguna captura y `2` si el escenario no es válido o Chrome no arranca.
+
+### Índices de la documentación
+
+`scripts/build-docs-index.py` no es un hook: genera el `INDICE.md` de una carpeta de documentación descargada de la forja. En `references/docs/` de fs-dev y fs-user escribe una línea por documento (archivo, título y número de líneas); en el catálogo de plugins de fs-user, `references/projects/`, una por plugin con la primera frase de su descripción, las versiones del core compatibles y los plugins que requiere. Los agentes y las skills de documentación de ambos plugins leen o buscan primero en el índice para elegir qué abrir, en lugar de listar la carpeta y buscar por toda ella, lo que reduce a menos de la mitad los tokens que consumen al consultar la documentación. Hay que regenerar los índices cada vez que se sincronizan esas carpetas.
+
+```bash
+python3 fs-dev/scripts/build-docs-index.py fs-dev/references/docs [--check]
+python3 fs-dev/scripts/build-docs-index.py fs-user/references/docs [--check]
+python3 fs-dev/scripts/build-docs-index.py fs-user/references/projects [--check]
+```
+
+Con `--check` no escribe nada y devuelve `1` si el índice falta o está desactualizado; si no, `0`. Devuelve `2` si la carpeta no existe.
 
 ## Configuración personalizada (`~/.fs-ai.json`)
 

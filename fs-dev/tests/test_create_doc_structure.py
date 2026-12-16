@@ -262,6 +262,60 @@ class CreateDocStructureTest(unittest.TestCase):
         self.assertEqual(code, 2)
 
     @unittest.skipIf(shutil.which('git') is None, 'git no está disponible')
+    def test_un_repositorio_del_ecosistema_sin_reglas_de_php(self) -> None:
+        """La raíz de un repositorio git que no es plugin ni core recibe la estructura completa, forja.json incluido."""
+        repo = Path(self.tmp.name) / 'city-server'
+        repo.mkdir()
+        subprocess.run(['git', 'init', '-q', str(repo)], check=True)
+        (repo / '.gitignore').write_text('/vendor/\n# IA\nCLAUDE.md\n', encoding='utf-8')
+
+        code, output = run_main(str(repo), '--json')
+
+        self.assertEqual(code, 0)
+        data = json.loads(output)
+        self.assertEqual((data['kind'], data['name']), ('repo', 'city-server'))
+        self.assertTrue(data['context_empty'])
+        self.assertEqual(json.loads((repo / 'Doc/forja.json').read_text(encoding='utf-8')), {'User': {}, 'Dev': {}})
+        for folder in ('Doc/User', 'Doc/Dev', 'Doc/Assets'):
+            self.assertTrue((repo / folder / '.gitkeep').is_file(), folder)
+        agents = (repo / 'AGENTS.md').read_text(encoding='utf-8')
+        self.assertTrue(agents.startswith('Repositorio **city-server** del ecosistema de FacturaScripts.\n'))
+        self.assertIn('(Doc/forja.json)', agents)
+        self.assertIn('integrarse con él', agents)
+        gitignore = (repo / '.gitignore').read_text(encoding='utf-8')
+        self.assertIn('/CLAUDE.local.md', gitignore)
+        self.assertNotIn('*.lock', gitignore)
+        self.assertNotIn('\nCLAUDE.md\n', gitignore)
+        self.assertEqual(data['gitignore_removed'], ['CLAUDE.md'])
+
+    @unittest.skipIf(shutil.which('git') is None, 'git no está disponible')
+    def test_un_repositorio_con_forja_json_lo_conserva_y_valida(self) -> None:
+        """Si el repositorio ya tiene Doc/forja.json, se completa y se valida igual que en un plugin."""
+        repo = Path(self.tmp.name) / 'fsmaker'
+        (repo / 'Doc').mkdir(parents=True)
+        subprocess.run(['git', 'init', '-q', str(repo)], check=True)
+        (repo / 'Doc/forja.json').write_text('{"User": {"no-existe.md": {}}}', encoding='utf-8')
+
+        code, output = run_main(str(repo), '--json')
+
+        self.assertEqual(code, 1)
+        data = json.loads(output)
+        self.assertIn('Doc/forja.json: sección «Dev»', data['created'])
+        self.assertTrue(any('no-existe.md no existe' in item for item in data['pending']))
+
+    @unittest.skipIf(shutil.which('git') is None, 'git no está disponible')
+    def test_una_subcarpeta_de_un_repositorio_no_es_un_proyecto(self) -> None:
+        """Solo la raíz del repositorio cuenta: una subcarpeta devuelve 2."""
+        repo = Path(self.tmp.name) / 'ai-server'
+        (repo / 'api').mkdir(parents=True)
+        subprocess.run(['git', 'init', '-q', str(repo)], check=True)
+
+        code, _ = run_main(str(repo / 'api'))
+
+        self.assertEqual(code, 2)
+        self.assertFalse((repo / 'api/Doc').exists())
+
+    @unittest.skipIf(shutil.which('git') is None, 'git no está disponible')
     def test_avisa_de_reglas_que_ignoran_la_documentacion(self) -> None:
         subprocess.run(['git', 'init', '-q', str(self.root)], check=True)
         subprocess.run(['git', '-C', str(self.root), 'config', 'core.ignoreCase', 'true'], check=True)

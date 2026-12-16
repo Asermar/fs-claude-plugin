@@ -131,6 +131,15 @@ class DetectFacturaScriptsTest(unittest.TestCase):
         self.assertIn('programación', salida_dev)
         self.assertIn('Translation/es_ES.json', salida_dev)
 
+    def test_fs_dev_explica_que_el_hook_de_edicion_no_se_esquiva(self) -> None:
+        """fs-dev debe avisar de que la ordenación y el copyright del hook son intencionados."""
+        raiz = self.crear_por_composer()
+        salida = ejecutar(SCRIPTS['fs-dev'], raiz).stdout
+
+        self.assertIn('HOOK DE EDICIÓN', salida)
+        self.assertIn('no los reviertas', salida)
+        self.assertIn('settings.sortClassMembers', salida)
+
     def test_fs_dev_explica_el_arbol_de_documentacion(self) -> None:
         """fs-dev debe recordar que el core y cada plugin pueden tener AGENTS.md y Doc/."""
         raiz = self.crear_por_composer()
