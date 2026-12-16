@@ -370,5 +370,71 @@ class RepositoryTest(unittest.TestCase):
         self.assertIn('#total', GUARD.strip_comments(JS_ORIGINAL, hash_comments=False))
 
 
+class SignatureTest(unittest.TestCase):
+    """La firma no deja fuera código que parece un comentario o un espacio."""
+
+    def assertDetects(self, relative: str, before: str, after: str, php: str | None = None) -> None:
+        """Comprueba que el cambio de ``before`` a ``after`` cambia la firma."""
+        self.assertNotEqual(GUARD.code_signature(relative, before.encode(), php),
+                            GUARD.code_signature(relative, after.encode(), php))
+
+    def assertSame(self, relative: str, before: str, after: str, php: str | None = None) -> None:
+        """Comprueba que el cambio de ``before`` a ``after`` deja la misma firma."""
+        self.assertEqual(GUARD.code_signature(relative, before.encode(), php),
+                         GUARD.code_signature(relative, after.encode(), php))
+
+    def test_una_barra_escapada_no_abre_un_comentario(self) -> None:
+        """``\\/`` no abre un comentario ni siquiera donde no se reconoce la expresión regular (tras ``)``)."""
+        self.assertDetects('a.js', "if (s) /\\/\\//g.test(s) && ok();\n", "if (s) /\\/\\//g.test(s) && evil();\n")
+        self.assertDetects('a.js', "if (s) /\\/*/.test(s);\nok();\nc = '*/';\n",
+                           "if (s) /\\/*/.test(s);\nevil();\nc = '*/';\n")
+
+    def test_una_expresion_regular_no_tiene_comentarios(self) -> None:
+        """``/\\/\\//`` y ``/\\/*/`` tras ``=`` son expresiones regulares: lo que sigue es código."""
+        self.assertDetects('a.js', "x = /\\/\\//g; ok();\n", "x = /\\/\\//g; evil();\n")
+        self.assertDetects('a.js', "r = /\\/*/;\nok();\nc = '*/';\n", "r = /\\/*/;\nevil();\nc = '*/';\n")
+
+    def test_una_expresion_regular_con_barras_en_una_clase(self) -> None:
+        """``[//]`` dentro de una expresión regular tras ``=`` o tras ``return`` no es un comentario."""
+        self.assertDetects('a.js', 'r = /[//]/; ok();\n', 'r = /[//]/; evil();\n')
+        self.assertDetects('a.js', 'r = /[/a//]/; ok();\n', 'r = /[/a//]/; evil();\n')
+        self.assertDetects('a.js', 'function f() { return /[//]/.test(x) || ok(); }\n',
+                           'function f() { return /[//]/.test(x) || evil(); }\n')
+
+    def test_tras_una_division_el_comentario_se_sigue_quitando(self) -> None:
+        """Una ``/`` tras un operando es una división: el comentario de después sí se descarta."""
+        self.assertSame('a.js', 'a = b / c; // nota\nd();\n', '/** Doc. */\na = b / c; // otra nota\nd();\n')
+
+    def test_los_espacios_de_una_cadena_cuentan(self) -> None:
+        """Quitar un espacio de dentro de una cadena cambia el código, en JavaScript y en el PHP sin php."""
+        self.assertDetects('a.js', "run('ls -la');\n", "run('ls-la');\n")
+        self.assertDetects('a.php', "<?php\n$a = 'a b';\n", "<?php\n$a = 'ab';\n")
+
+    def test_el_shebang_cuenta(self) -> None:
+        """La línea ``#!`` decide con qué se ejecuta el archivo."""
+        self.assertDetects('a.py', '#!/usr/bin/env python3\nprint(1)\n', '#!/bin/sh\nprint(1)\n')
+        self.assertDetects('a.js', '#!/usr/bin/env node\nok();\n', '#!/bin/sh\nok();\n')
+        self.assertDetects('a.php', '#!/usr/bin/env php\n<?php echo 1;\n', '#!/bin/sh\n<?php echo 1;\n')
+
+    def test_un_heredoc_no_tiene_comentarios(self) -> None:
+        """Dentro de un heredoc, ``//`` es texto; documentar alrededor no cambia la firma."""
+        before = "<?php\n$a = <<<EOT\nhttp://ok\nEOT;\n$b = 1;\n"
+        self.assertDetects('a.php', before, before.replace('ok', 'evil'))
+        self.assertSame('a.php', before, before.replace('$b = 1;', '/** Doc. */\n$b = 1; // nota'))
+
+    def test_el_html_de_fuera_de_php_no_tiene_comentarios(self) -> None:
+        """Fuera de ``<?php ... ?>``, ``//`` es texto de la página."""
+        before = '<p>http://ok</p>\n<?php echo 1; ?>\n<b>http://x</b>\n'
+        self.assertDetects('a.php', before, before.replace('ok', 'evil'))
+        self.assertDetects('a.php', before, before.replace('http://x', 'http://y'))
+        self.assertSame('a.php', before, before.replace('echo 1;', '/** Doc. */ echo 1;'))
+
+    @unittest.skipUnless(PHP, 'php no está en el PATH')
+    def test_el_tokenizador_de_php_no_recorta_las_cadenas(self) -> None:
+        """Los espacios de una cadena con variables cuentan también con el tokenizador de PHP."""
+        self.assertDetects('a.php', '<?php\n$a = "$x b";\n', '<?php\n$a = "$x  b";\n', PHP)
+        self.assertSame('a.php', '<?php\n$a = "$x b";\n', '<?php\n/** Doc. */\n$a = "$x b"; // nota\n', PHP)
+
+
 if __name__ == '__main__':
     unittest.main()
