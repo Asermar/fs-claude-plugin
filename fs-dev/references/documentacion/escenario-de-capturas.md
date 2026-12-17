@@ -38,7 +38,7 @@ de una en una o con pocas a la vez.
   "base_url": "https://fs.localhost/",
   "login": true,
   "output_dir": "Doc/Assets/<nombre-de-la-página>",
-  "viewport": {"width": 1280, "height": 800, "scale": 1},
+  "viewport": {"width": 1920, "height": 1080, "scale": 1},
   "redact": {"keep": ["Contado"], "replace": {"Mi Empresa Real SL": "Empresa Ejemplo SL"}, "blur": [".firma"]},
   "hide": [".toast"],
   "captures": [
@@ -62,7 +62,7 @@ de una en una o con pocas a la vez.
 | `base_url` | URL de la instalación; las `url` y los `goto` relativos se resuelven contra ella |
 | `login` | `true` para iniciar sesión con `FS_DOC_USER` y `FS_DOC_PASSWORD`, u `{"user_env": "...", "password_env": "..."}` |
 | `output_dir` | Carpeta de las imágenes; se crea si no existe. Si es relativa (`Doc/Assets/<página>`), se toma respecto a `--root` o, si no se indica, a la raíz del plugin o del core donde está el escenario; fuera de un plugin, a la carpeta actual. Guarda así el `capturas.json` que se conserva en `Doc/Assets/<página>/`, para que sirva en cualquier copia del plugin |
-| `viewport` | Tamaño de la ventana (por defecto 1280 × 800) y `scale` (2 para pantallas retina; ocupa cuatro veces más) |
+| `viewport` | Tamaño de la ventana (por defecto 1920 × 1080, Full HD: no lo reduzcas, porque a menos ancho las columnas de las fichas se juntan y las etiquetas se cortan) y `scale` (2 para pantallas retina; ocupa cuatro veces más) |
 | `timeout` | Segundos de espera máximos al cargar o buscar (por defecto 20) |
 | `insecure` | Acepta certificados propios; por defecto, solo en `localhost`, `*.localhost`, `*.test` y `file://` |
 | `redact` | Anonimización común a todas las capturas (ver abajo) |
