@@ -101,6 +101,8 @@ entre comillas.
    - Marca con `label` numerado cada elemento que el texto manda pulsar o mirar, **en el mismo orden que el texto**,
      siguiendo la convención de marcas de la guía de estilo.
    - Usa `arrow` y `note` solo en el elemento principal de la imagen, con una nota de pocas palabras.
+   - Captura siempre con la ventana Full HD de 1920 × 1080 (el `viewport` por defecto del script): no la reduzcas,
+     porque a menos ancho las columnas se juntan y las etiquetas se cortan.
    - Recorta con `clip` a la zona útil (barra de menú incluida si orienta al usuario) y evita espacios vacíos. Si el
      selector coincide con varios elementos y quieres todos, añade `"clip_all": true`.
    - Añade a `redact.keep` los valores genéricos («Contado») y a `redact.replace` los nombres que no se detectan solos.

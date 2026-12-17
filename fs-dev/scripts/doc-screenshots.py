@@ -76,8 +76,9 @@ except ImportError:  # Windows: no existe y se usa el transporte por WebSocket.
     fcntl = None
 
 
-# Tamaño de la ventana por defecto: el de un portátil corriente, legible al reducir la imagen en la web.
-DEFAULT_VIEWPORT = {'width': 1280, 'height': 800, 'scale': 1}
+# Tamaño de la ventana por defecto: Full HD (1920 × 1080). Con menos ancho las columnas de las fichas se juntan y las
+# etiquetas se cortan, y la captura no se parece a lo que ve el usuario.
+DEFAULT_VIEWPORT = {'width': 1920, 'height': 1080, 'scale': 1}
 
 # Segundos máximos de espera para cargar una página o encontrar un elemento.
 DEFAULT_TIMEOUT = 20
