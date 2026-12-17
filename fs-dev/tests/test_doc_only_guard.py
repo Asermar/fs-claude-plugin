@@ -429,6 +429,19 @@ class SignatureTest(unittest.TestCase):
         self.assertDetects('a.php', before, before.replace('http://x', 'http://y'))
         self.assertSame('a.php', before, before.replace('echo 1;', '/** Doc. */ echo 1;'))
 
+    def test_muchos_intentos_de_expresion_regular_no_tardan_ni_se_dan_por_buenos(self) -> None:
+        """Una línea con miles de ``/`` que no cierran se rechaza en tiempo lineal, sin tomarlas por divisiones."""
+        source = ('(/[' * 8000 + '\n').encode()
+        started = time.monotonic()
+        self.assertIsNone(GUARD.code_signature('a.js', source, None))
+        self.assertLess(time.monotonic() - started, 5)
+
+    def test_una_expresion_regular_larga_se_sigue_reconociendo(self) -> None:
+        """El límite es del total de intentos fallidos, no de la longitud de una expresión regular que se cierra."""
+        before = 'r = /' + 'a' * 5000 + '[//]/; ok();\n'
+        self.assertIsNotNone(GUARD.code_signature('a.js', before.encode(), None))
+        self.assertDetects('a.js', before, before.replace('ok', 'evil'))
+
     @unittest.skipUnless(PHP, 'php no está en el PATH')
     def test_el_tokenizador_de_php_no_recorta_las_cadenas(self) -> None:
         """Los espacios de una cadena con variables cuentan también con el tokenizador de PHP."""

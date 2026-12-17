@@ -320,6 +320,7 @@ def strip_comments(source: str, hash_comments: bool) -> str:
     out: list[str] = []
     word, gap = '', False
     index, length = 0, len(source)
+    retries = REGEX_RETRY_FACTOR * length + REGEX_RETRY_MIN
     if hash_comments:
         index = copy_inline_html(source, 0, out)
     while index < length:
@@ -354,7 +355,10 @@ def strip_comments(source: str, hash_comments: bool) -> str:
             index = copy_heredoc(source, index, out)
             word = ''
         elif not hash_comments and char == '/' and regex_allowed(out, word):
-            end = regex_end(source, index)
+            end, wasted = regex_end(source, index)
+            retries -= wasted
+            if retries < 0:
+                raise RegexRetriesExhausted(index)
             out.append(source[index:end])
             index = end
             word = ''
@@ -370,6 +374,19 @@ def strip_comments(source: str, hash_comments: bool) -> str:
                 word = ''
             gap = False
     return ''.join(out)
+
+
+# Caracteres que pueden recorrer, en total y por cada carácter del archivo, los intentos de expresión regular de
+# JavaScript que no se cierran. Cada intento fallido recorre hasta el final de la línea, así que una línea larga con
+# muchas ``/`` haría crecer el tiempo con el cuadrado de su longitud. Al agotarse, el archivo no se puede comparar:
+# tomar el resto como divisiones dejaría fuera de la comparación lo que siguiera a una ``//`` de una expresión
+# regular.
+REGEX_RETRY_FACTOR = 10
+REGEX_RETRY_MIN = 10000
+
+
+class RegexRetriesExhausted(ValueError):
+    """Los intentos de expresión regular que no se cierran han recorrido más de lo que admite el archivo."""
 
 
 # Palabras de JavaScript tras las que una ``/`` abre una expresión regular, no una división.
@@ -388,11 +405,14 @@ def regex_allowed(out: list[str], word: str) -> bool:
     return not out or out[-1][-1] in '(,=:[!&|?{};+-*%<>~^'
 
 
-def regex_end(source: str, start: int) -> int:
+def regex_end(source: str, start: int) -> tuple[int, int]:
     """Devuelve dónde acaba la expresión regular que empieza en ``start``, con sus modificadores.
 
     Respeta las barras escapadas y las de dentro de ``[...]``. Si llega al final de la línea sin cerrarse, no era
     una expresión regular y devuelve la posición siguiente a la ``/``, que queda como código.
+
+    Returns:
+        La posición donde sigue el código y los caracteres recorridos en vano (0 si se cerró).
     """
     index, in_class = start + 1, False
     while index < len(source) and source[index] != '\n':
@@ -408,9 +428,9 @@ def regex_end(source: str, start: int) -> int:
             index += 1
             while index < len(source) and (source[index].isalnum() or source[index] in '_$'):
                 index += 1
-            return index
+            return index, 0
         index += 1
-    return start + 1
+    return start + 1, index - start
 
 
 def copy_inline_html(source: str, start: int, out: list[str]) -> int:
@@ -490,7 +510,10 @@ def code_signature(relative: str, content: bytes, php: Optional[str]) -> Optiona
     if relative.endswith('.py'):
         signature = python_signature(content)
     elif relative.endswith(JS_SUFFIXES):
-        signature = strip_comments(content.decode('utf-8', errors='replace'), hash_comments=False)
+        try:
+            signature = strip_comments(content.decode('utf-8', errors='replace'), hash_comments=False)
+        except RegexRetriesExhausted:
+            signature = None
     else:
         signature = php_signature(content, php)
     if signature is None or not shebang:
