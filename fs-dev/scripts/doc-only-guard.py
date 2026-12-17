@@ -405,11 +405,17 @@ def regex_allowed(out: list[str], word: str) -> bool:
     """Indica si una ``/`` de JavaScript abre una expresión regular, según lo que va antes.
 
     Va antes una expresión regular al principio, tras un signo de puntuación u operador, o tras una palabra como
-    ``return``. Tras ``)``, ``]``, un identificador, un número o una cadena es una división.
+    ``return``. Tras ``)``, ``]``, un identificador, un número o una cadena es una división, y también tras ``++`` o
+    ``--``, que son el incremento o decremento de un operando (``i++ / 2``): un ``++`` delante de una expresión
+    regular no es JavaScript válido.
     """
     if word:
         return word in REGEX_KEYWORDS
-    return not out or out[-1][-1] in '(,=:[!&|?{};+-*%<>~^'
+    if not out:
+        return True
+    if ''.join(out[-2:])[-2:] in ('++', '--'):
+        return False
+    return out[-1][-1] in '(,=:[!&|?{};+-*%<>~^'
 
 
 def regex_end(source: str, start: int) -> tuple[int, int]:
@@ -454,11 +460,11 @@ def copy_heredoc(source: str, start: int, out: list[str]) -> int:
     Si tras ``<<<`` no hay una etiqueta, copia solo esos tres caracteres. Si no encuentra la etiqueta de cierre,
     copia hasta el final.
     """
-    match = re.match(r'<<<[ \t]*(["\']?)([A-Za-z_\x80-￿][\w\x80-￿]*)\1\r?\n', source[start:start + 200])
+    match = re.match(r'<<<[ \t]*(["\']?)([A-Za-z_\x80-\uffff][\w\x80-\uffff]*)\1\r?\n', source[start:start + 200])
     if not match:
         out.append('<<<')
         return start + 3
-    closing = re.compile(r'\n[ \t]*' + re.escape(match.group(2)) + r'(?![\w\x80-￿])')
+    closing = re.compile(r'\n[ \t]*' + re.escape(match.group(2)) + r'(?![\w\x80-\uffff])')
     found = closing.search(source, start + match.end() - 1)
     end = len(source) if found is None else found.end()
     out.append(source[start:end])
