@@ -13,13 +13,26 @@ Lenguajes que se comparan:
 
 - PHP: con el tokenizador de PHP (``php`` en el PATH), descartando comentarios y
   espacios. Si no hay PHP, con un tokenizador propio que quita comentarios
-  respetando cadenas, y lo indica en el informe.
+  respetando cadenas, heredoc y el HTML de fuera de ``<?php``, y lo indica en el
+  informe. Ese tokenizador propio es aproximado: no ve dentro de una interpolación
+  compleja con comillas anidadas (``"{$a['"']}'//x"``), ni un heredoc cuya
+  etiqueta lleve caracteres fuera del plano básico de Unicode (``<<<😀``).
 - Python: con el árbol sintáctico de ``ast``, sin docstrings; los comentarios y
   espacios no forman parte de él. Ojo: si el programa lee los docstrings en
   tiempo de ejecución (``__doc__``), este cambio no se detecta.
 - JavaScript y TypeScript: con un tokenizador propio que quita los comentarios
-  ``//`` y ``/* */`` respetando cadenas; es aproximado (no distingue las
-  expresiones regulares literales) y se indica en el informe.
+  ``//`` y ``/* */`` respetando cadenas y expresiones regulares literales; es
+  aproximado y se indica en el informe. Reconoce una expresión regular por lo que
+  va antes, así que no ve la que sigue a ``)`` o a un identificador
+  (``if (x) /[//]/``). Tampoco ve el texto de JSX (``<p>http://x</p>``), ni una
+  comilla invertida entre comillas dentro de ``${...}`` de una plantilla
+  (`` `${'`'}'//x` ``): en los dos, una ``//`` abre un comentario. Y no ve los
+  cambios de solo espacios que cambian el código (un salto de línea tras
+  ``return``). Si los intentos de expresión regular que no se cierran recorren
+  demasiado, el archivo no se compara y cuenta como infracción.
+
+En los tres, la línea ``#!`` del principio también se compara, y los espacios de
+dentro de las cadenas cuentan.
 
 Cualquier otro archivo cambiado fuera de la documentación es una infracción.
 
@@ -53,6 +66,7 @@ import argparse
 import ast
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -81,13 +95,16 @@ CODE_SUFFIXES = ('.php', '.py') + JS_SUFFIXES
 # Programa PHP que imprime en JSON los tokens del archivo indicado, sin comentarios ni espacios.
 PHP_TOKENS = r'''
 $skip = [T_COMMENT, T_DOC_COMMENT, T_WHITESPACE];
+$trim = [T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO, T_CLOSE_TAG];
 $out = [];
 foreach (token_get_all(file_get_contents($argv[1])) as $token) {
     if (is_array($token)) {
         if (in_array($token[0], $skip, true)) {
             continue;
         }
-        $text = trim($token[1]);
+        // Solo se recortan las etiquetas de apertura y cierre, que llevan el salto de línea o el espacio de detrás;
+        // las cadenas van enteras, con sus espacios.
+        $text = in_array($token[0], $trim, true) ? trim($token[1]) : $token[1];
         if ($text !== '') {
             $out[] = token_name($token[0]) . ' ' . $text;
         }
@@ -295,11 +312,24 @@ def strip_comments(source: str, hash_comments: bool) -> str:
         hash_comments: trata también ``#`` como comentario de línea (PHP), salvo ``#[`` de los atributos. En
             JavaScript es ``False``: ``#campo`` es un campo privado.
 
+    Las cadenas, las expresiones regulares literales de JavaScript, los heredoc y nowdoc de PHP y el HTML de fuera
+    de ``<?php ... ?>`` se copian tal cual, con sus espacios: no tienen comentarios, y quitar algo de ellos dejaría
+    fuera de la comparación un cambio de código. Una ``\\`` fuera de una cadena se copia con el carácter siguiente,
+    para que ``\\/`` no abra un comentario. Si una de esas piezas se reconoce mal, sobra texto en la comparación
+    (un falso aviso), pero no falta, salvo en los límites que enumera el docstring del módulo: una expresión regular
+    tras ``)`` o tras un identificador, con una ``//`` sin escapar dentro de su ``[...]``
+    (``if (x) /[//]/.test(s) && ok()``); el texto de JSX; una comilla invertida entre comillas dentro de ``${...}``;
+    y, en PHP, una interpolación compleja con comillas anidadas y un heredoc con etiqueta fuera del plano básico.
+
     Returns:
         El código sin comentarios ni espacios.
     """
     out: list[str] = []
+    word, gap = '', False
     index, length = 0, len(source)
+    retries = REGEX_RETRY_FACTOR * length + REGEX_RETRY_MIN
+    if hash_comments:
+        index = copy_inline_html(source, 0, out)
     while index < length:
         char = source[index]
         pair = source[index:index + 2]
@@ -309,18 +339,130 @@ def strip_comments(source: str, hash_comments: bool) -> str:
                 end += 2 if source[end] == '\\' else 1
             out.append(source[index:end + 1])
             index = end + 1
+            word = ''
         elif pair == '/*':
             end = source.find('*/', index + 2)
             index = length if end < 0 else end + 2
+            gap = True
         elif pair == '//' or (hash_comments and char == '#' and pair != '#['):
             end = index
             while end < length and source[end] != '\n' and source[end:end + 2] != '?>':
                 end += 1
             index = end
+            gap = True
+        elif char == '\\':
+            out.append(source[index:index + 2])
+            index += 2
+            word = ''
+        elif hash_comments and pair == '?>':
+            out.append(pair)
+            index = copy_inline_html(source, index + 2, out)
+            word = ''
+        elif hash_comments and source.startswith('<<<', index):
+            index = copy_heredoc(source, index, out)
+            word = ''
+        elif not hash_comments and char == '/' and regex_allowed(out, word):
+            end, wasted = regex_end(source, index)
+            retries -= wasted
+            if retries < 0:
+                raise RegexRetriesExhausted(index)
+            out.append(source[index:end])
+            index = end
+            word = ''
+        elif char.isspace():
+            index += 1
+            gap = True
         else:
             out.append(char)
             index += 1
-    return ''.join(''.join(out).split())
+            if char.isalnum() or char in '_$':
+                word = char if gap else word + char
+            else:
+                word = ''
+            gap = False
+    return ''.join(out)
+
+
+# Caracteres que pueden recorrer, en total y por cada carácter del archivo, los intentos de expresión regular de
+# JavaScript que no se cierran. Cada intento fallido recorre hasta el final de la línea, así que una línea larga con
+# muchas ``/`` haría crecer el tiempo con el cuadrado de su longitud. Al agotarse, el archivo no se puede comparar:
+# tomar el resto como divisiones dejaría fuera de la comparación lo que siguiera a una ``//`` de una expresión
+# regular.
+REGEX_RETRY_FACTOR = 10
+REGEX_RETRY_MIN = 10000
+
+
+class RegexRetriesExhausted(ValueError):
+    """Los intentos de expresión regular que no se cierran han recorrido más de lo que admite el archivo."""
+
+
+# Palabras de JavaScript tras las que una ``/`` abre una expresión regular, no una división.
+REGEX_KEYWORDS = frozenset(('return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'throw', 'case',
+                            'do', 'else', 'yield', 'await'))
+
+
+def regex_allowed(out: list[str], word: str) -> bool:
+    """Indica si una ``/`` de JavaScript abre una expresión regular, según lo que va antes.
+
+    Va antes una expresión regular al principio, tras un signo de puntuación u operador, o tras una palabra como
+    ``return``. Tras ``)``, ``]``, un identificador, un número o una cadena es una división.
+    """
+    if word:
+        return word in REGEX_KEYWORDS
+    return not out or out[-1][-1] in '(,=:[!&|?{};+-*%<>~^'
+
+
+def regex_end(source: str, start: int) -> tuple[int, int]:
+    """Devuelve dónde acaba la expresión regular que empieza en ``start``, con sus modificadores.
+
+    Respeta las barras escapadas y las de dentro de ``[...]``. Si llega al final de la línea sin cerrarse, no era
+    una expresión regular y devuelve la posición siguiente a la ``/``, que queda como código.
+
+    Returns:
+        La posición donde sigue el código y los caracteres recorridos en vano (0 si se cerró).
+    """
+    index, in_class = start + 1, False
+    while index < len(source) and source[index] != '\n':
+        char = source[index]
+        if char == '\\':
+            index += 2
+            continue
+        if char == '[':
+            in_class = True
+        elif char == ']':
+            in_class = False
+        elif char == '/' and not in_class:
+            index += 1
+            while index < len(source) and (source[index].isalnum() or source[index] in '_$'):
+                index += 1
+            return index, 0
+        index += 1
+    return start + 1, index - start
+
+
+def copy_inline_html(source: str, start: int, out: list[str]) -> int:
+    """Copia tal cual el HTML que hay desde ``start`` hasta la siguiente apertura de PHP y devuelve dónde sigue."""
+    end = source.find('<?', start)
+    end = len(source) if end < 0 else end
+    out.append(source[start:end])
+    return end
+
+
+def copy_heredoc(source: str, start: int, out: list[str]) -> int:
+    """Copia tal cual el heredoc o nowdoc de PHP que empieza en ``start`` y devuelve dónde sigue.
+
+    Si tras ``<<<`` no hay una etiqueta, copia solo esos tres caracteres. Si no encuentra la etiqueta de cierre,
+    copia hasta el final.
+    """
+    match = re.match(r'<<<[ \t]*(["\']?)([A-Za-z_\x80-￿][\w\x80-￿]*)\1\r?\n', source[start:start + 200])
+    if not match:
+        out.append('<<<')
+        return start + 3
+    closing = re.compile(r'\n[ \t]*' + re.escape(match.group(2)) + r'(?![\w\x80-￿])')
+    found = closing.search(source, start + match.end() - 1)
+    end = len(source) if found is None else found.end()
+    out.append(source[start:end])
+    return end
 
 
 def php_signature(content: bytes, php: Optional[str]) -> Optional[str]:
@@ -366,12 +508,24 @@ def python_signature(content: bytes) -> Optional[str]:
 
 
 def code_signature(relative: str, content: bytes, php: Optional[str]) -> Optional[str]:
-    """Devuelve la firma del código según el lenguaje del archivo, o ``None`` si no se puede calcular."""
+    """Devuelve la firma del código según el lenguaje del archivo, o ``None`` si no se puede calcular.
+
+    La línea ``#!`` del principio entra en la firma en todos los lenguajes: para Python y el tokenizador propio es un
+    comentario, pero decide con qué programa se ejecuta el archivo.
+    """
+    shebang = content.split(b'\n', 1)[0] if content.startswith(b'#!') else b''
     if relative.endswith('.py'):
-        return python_signature(content)
-    if relative.endswith(JS_SUFFIXES):
-        return strip_comments(content.decode('utf-8', errors='replace'), hash_comments=False)
-    return php_signature(content, php)
+        signature = python_signature(content)
+    elif relative.endswith(JS_SUFFIXES):
+        try:
+            signature = strip_comments(content.decode('utf-8', errors='replace'), hash_comments=False)
+        except RegexRetriesExhausted:
+            signature = None
+    else:
+        signature = php_signature(content, php)
+    if signature is None or not shebang:
+        return signature
+    return shebang.decode('utf-8', errors='replace') + '\n' + signature
 
 
 def check(project: Project, php: Optional[str] = None) -> Result:
