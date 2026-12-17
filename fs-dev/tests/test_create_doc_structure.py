@@ -13,6 +13,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from plataforma import requiere_enlaces
+
 
 SCRIPT_PATH = Path(__file__).parents[1] / 'scripts' / 'create-doc-structure.py'
 SPEC = importlib.util.spec_from_file_location('create_doc_structure', SCRIPT_PATH)
@@ -327,6 +329,74 @@ class CreateDocStructureTest(unittest.TestCase):
         self.assertIn('Pendiente: la regla «/doc/»', output)
         self.assertNotIn('Pendiente: la regla «CLAUDE.md»', output)
         self.assertNotIn('Pendiente: la regla «!/.claude/skills»', output)
+
+
+class SymlinkTest(unittest.TestCase):
+    """No escribe a través de enlaces simbólicos: lo que apunta fuera del proyecto no se crea ni se reescribe."""
+
+    def setUp(self) -> None:
+        """Crea un plugin vacío y, a su lado, una carpeta que hace de «fuera del proyecto»."""
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name) / 'MiPlugin'
+        self.root.mkdir()
+        (self.root / 'facturascripts.ini').write_text("name = 'MiPlugin'\n", encoding='utf-8')
+        self.outside = Path(self.tmp.name) / 'fuera'
+        self.outside.mkdir()
+
+    def tearDown(self) -> None:
+        """Borra el directorio temporal."""
+        self.tmp.cleanup()
+
+    def assert_pending_link(self, link: str) -> None:
+        """La ejecución sale con 1 y anota el enlace como pendiente."""
+        code, output = run_main(str(self.root))
+        self.assertEqual(1, code)
+        self.assertIn(f'{link} es un enlace simbólico', output)
+
+    @requiere_enlaces
+    def test_no_crea_un_archivo_a_traves_de_un_enlace_colgante(self) -> None:
+        """Un AGENTS.md que apunta a un archivo que no existe no lo crea fuera del proyecto."""
+        (self.root / 'AGENTS.md').symlink_to(self.outside / 'AGENTS.md')
+        self.assert_pending_link('AGENTS.md')
+        self.assertFalse((self.outside / 'AGENTS.md').exists())
+        self.assertTrue((self.root / 'CLAUDE.md').is_file())
+
+    @requiere_enlaces
+    def test_no_reescribe_un_gitignore_enlazado(self) -> None:
+        """Un .gitignore enlazado a un archivo de fuera queda como estaba."""
+        target = self.outside / 'gitignore'
+        target.write_text('/vendor/\n', encoding='utf-8')
+        (self.root / '.gitignore').symlink_to(target)
+        self.assert_pending_link('.gitignore')
+        self.assertEqual('/vendor/\n', target.read_text(encoding='utf-8'))
+
+    @requiere_enlaces
+    def test_una_carpeta_enlazada_colgante_no_rompe_el_script(self) -> None:
+        """Doc/User enlazado a una carpeta que no existe queda pendiente, sin FileExistsError ni carpeta fuera."""
+        (self.root / 'Doc').mkdir()
+        (self.root / 'Doc' / 'User').symlink_to(self.outside / 'User', target_is_directory=True)
+        self.assert_pending_link('Doc/User')
+        self.assertFalse((self.outside / 'User').exists())
+        self.assertTrue((self.root / 'Doc' / 'Dev' / '.gitkeep').is_file())
+
+    @requiere_enlaces
+    def test_no_escribe_dentro_de_una_carpeta_doc_enlazada(self) -> None:
+        """Con Doc enlazado fuera, el forja.json de allí no se reescribe y no se crean carpetas."""
+        (self.outside / 'forja.json').write_text('{}\n', encoding='utf-8')
+        (self.root / 'Doc').symlink_to(self.outside, target_is_directory=True)
+        self.assert_pending_link('Doc')
+        self.assertEqual(['forja.json'], [path.name for path in self.outside.iterdir()])
+        self.assertEqual('{}\n', (self.outside / 'forja.json').read_text(encoding='utf-8'))
+        _, output = run_main(str(self.root))
+        self.assertEqual(1, output.count('Doc es un enlace simbólico'))
+
+    @requiere_enlaces
+    def test_check_tambien_lo_anota(self) -> None:
+        """Con --check el enlace también queda como pendiente."""
+        (self.root / 'CLAUDE.md').symlink_to(self.outside / 'CLAUDE.md')
+        code, output = run_main(str(self.root), '--check')
+        self.assertEqual(1, code)
+        self.assertIn('CLAUDE.md es un enlace simbólico', output)
 
 
 if __name__ == '__main__':
