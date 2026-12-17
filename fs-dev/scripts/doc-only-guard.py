@@ -14,7 +14,9 @@ Lenguajes que se comparan:
 - PHP: con el tokenizador de PHP (``php`` en el PATH), descartando comentarios y
   espacios. Si no hay PHP, con un tokenizador propio que quita comentarios
   respetando cadenas, heredoc y el HTML de fuera de ``<?php``, y lo indica en el
-  informe.
+  informe. Ese tokenizador propio es aproximado: no ve dentro de una interpolación
+  compleja con comillas anidadas (``"{$a['"']}'//x"``), ni un heredoc cuya
+  etiqueta lleve caracteres fuera del plano básico de Unicode (``<<<😀``).
 - Python: con el árbol sintáctico de ``ast``, sin docstrings; los comentarios y
   espacios no forman parte de él. Ojo: si el programa lee los docstrings en
   tiempo de ejecución (``__doc__``), este cambio no se detecta.
@@ -22,8 +24,12 @@ Lenguajes que se comparan:
   ``//`` y ``/* */`` respetando cadenas y expresiones regulares literales; es
   aproximado y se indica en el informe. Reconoce una expresión regular por lo que
   va antes, así que no ve la que sigue a ``)`` o a un identificador
-  (``if (x) /[//]/``), y no ve los cambios de solo espacios que cambian el código
-  (un salto de línea tras ``return``).
+  (``if (x) /[//]/``). Tampoco ve el texto de JSX (``<p>http://x</p>``), ni una
+  comilla invertida entre comillas dentro de ``${...}`` de una plantilla
+  (`` `${'`'}'//x` ``): en los dos, una ``//`` abre un comentario. Y no ve los
+  cambios de solo espacios que cambian el código (un salto de línea tras
+  ``return``). Si los intentos de expresión regular que no se cierran recorren
+  demasiado, el archivo no se compara y cuenta como infracción.
 
 En los tres, la línea ``#!`` del principio también se compara, y los espacios de
 dentro de las cadenas cuentan.
@@ -310,9 +316,10 @@ def strip_comments(source: str, hash_comments: bool) -> str:
     de ``<?php ... ?>`` se copian tal cual, con sus espacios: no tienen comentarios, y quitar algo de ellos dejaría
     fuera de la comparación un cambio de código. Una ``\\`` fuera de una cadena se copia con el carácter siguiente,
     para que ``\\/`` no abra un comentario. Si una de esas piezas se reconoce mal, sobra texto en la comparación
-    (un falso aviso), pero no falta, salvo en el límite que describe el docstring del módulo: una expresión regular
-    tras ``)`` o tras un identificador no se reconoce, y una ``//`` sin escapar dentro de su ``[...]`` sigue abriendo
-    un comentario (``if (x) /[//]/.test(s) && ok()``).
+    (un falso aviso), pero no falta, salvo en los límites que enumera el docstring del módulo: una expresión regular
+    tras ``)`` o tras un identificador, con una ``//`` sin escapar dentro de su ``[...]``
+    (``if (x) /[//]/.test(s) && ok()``); el texto de JSX; una comilla invertida entre comillas dentro de ``${...}``;
+    y, en PHP, una interpolación compleja con comillas anidadas y un heredoc con etiqueta fuera del plano básico.
 
     Returns:
         El código sin comentarios ni espacios.
