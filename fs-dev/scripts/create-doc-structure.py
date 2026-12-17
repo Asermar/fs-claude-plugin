@@ -36,7 +36,8 @@ El informe indica además si ``Doc/Context/`` está vacío (sin más archivos qu
 ``fs-dev:context-writer`` a partir del historial git y del código. No es un
 pendiente y no cambia el código de salida.
 
-El script es idempotente: nunca sobrescribe un archivo que ya existe. Del
+El script es idempotente: nunca sobrescribe un archivo que ya existe, y no
+escribe a través de un enlace simbólico (lo deja como pendiente). Del
 ``.gitignore`` solo quita las reglas que impedirían versionar la estructura
 (``CLAUDE.md``, ``AGENTS.md``, ``/.claude`` entero o ``.agents``) y añade las
 que falten. Lo que no puede resolver solo (un ``CLAUDE.md`` con instrucciones
@@ -317,8 +318,34 @@ def is_empty_folder(path: Path) -> bool:
     return not any(child.name not in IGNORED_FILES for child in path.iterdir())
 
 
+def linked_path(project: Project, relative: str, report: Report) -> bool:
+    """Indica si la ruta pasa por un enlace simbólico y, si es así, lo anota como pendiente.
+
+    Se recorre cada tramo desde la raíz del proyecto: escribir a través de un enlace (un ``AGENTS.md`` que apunta
+    fuera, una carpeta ``Doc`` enlazada o un ``.gitignore`` compartido) crearía o reescribiría un archivo de otro
+    sitio. En Windows cuenta también una unión de directorios (``is_junction``, desde Python 3.12).
+
+    Args:
+        project: proyecto en el que se escribe; su raíz ya viene resuelta, sin enlaces.
+        relative: ruta relativa a la raíz del proyecto.
+        report: informe en el que se anota el pendiente.
+    """
+    path = project.root
+    for part in Path(relative).parts:
+        path = path / part
+        if path.is_symlink() or getattr(path, 'is_junction', lambda: False)():
+            link = path.relative_to(project.root).as_posix()
+            message = f'{link} es un enlace simbólico: no se escribe a través de él; cámbialo por un archivo o carpeta'
+            if message not in report.pending:
+                report.pending.append(message)
+            return True
+    return False
+
+
 def write_file(project: Project, relative: str, content: str, report: Report, check: bool) -> None:
-    """Crea el archivo si no existe y lo anota en el informe; nunca lo sobrescribe."""
+    """Crea el archivo si no existe y lo anota en el informe; nunca lo sobrescribe ni escribe a través de enlaces."""
+    if linked_path(project, relative, report):
+        return
     path = project.root / relative
     if path.exists():
         report.existing.append(relative)
@@ -333,6 +360,8 @@ def ensure_folders(project: Project, report: Report, check: bool) -> None:
     """Crea las carpetas de Doc y añade .gitkeep a las que estén vacías."""
     for folder in EMPTY_FOLDERS:
         path = project.root / folder
+        if linked_path(project, f'{folder}/.gitkeep', report):
+            continue
         if not path.is_dir():
             report.created.append(f'{folder}/')
             report.created.append(f'{folder}/.gitkeep')
@@ -399,6 +428,8 @@ def merge_gitignore(content: str, template: str = GITIGNORE_TEMPLATE) -> tuple[s
 def ensure_gitignore(project: Project, report: Report, check: bool) -> None:
     """Crea el .gitignore o lo completa con las reglas de la plantilla."""
     path = project.root / '.gitignore'
+    if linked_path(project, '.gitignore', report):
+        return
     if not path.exists():
         write_file(project, '.gitignore', project.gitignore_template(), report, check)
         return
@@ -461,6 +492,8 @@ def ensure_forja(project: Project, report: Report, check: bool) -> None:
     existen, campos desconocidos o valores no admitidos) quedan como pendientes.
     """
     path = project.root / 'Doc/forja.json'
+    if linked_path(project, 'Doc/forja.json', report):
+        return
     if not path.exists():
         write_file(project, 'Doc/forja.json', FORJA_TEMPLATE, report, check)
         return
