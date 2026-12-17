@@ -326,6 +326,10 @@ def strip_comments(source: str, hash_comments: bool) -> str:
     """
     out: list[str] = []
     word, gap = '', False
+    # Racha de ``+`` o ``-`` iguales y pegados en el código fuente que acaba en ``out[signs_at - 1]``: si es par,
+    # el último cierra un ``++`` o ``--``. Se mira en el fuente porque la firma pierde los espacios: ``a + +/x/``
+    # (un ``+`` unario delante de una expresión regular) y ``i++ / 2`` darían el mismo ``++``.
+    signs, signs_at = 0, -1
     index, length = 0, len(source)
     retries = REGEX_RETRY_FACTOR * length + REGEX_RETRY_MIN
     if hash_comments:
@@ -361,7 +365,7 @@ def strip_comments(source: str, hash_comments: bool) -> str:
         elif hash_comments and source.startswith('<<<', index):
             index = copy_heredoc(source, index, out)
             word = ''
-        elif not hash_comments and char == '/' and regex_allowed(out, word):
+        elif not hash_comments and char == '/' and regex_allowed(out, word, signs_at == len(out) and signs % 2 == 0):
             end, wasted = regex_end(source, index)
             retries -= wasted
             if retries < 0:
@@ -373,6 +377,10 @@ def strip_comments(source: str, hash_comments: bool) -> str:
             index += 1
             gap = True
         else:
+            if char in '+-':
+                adjacent = not gap and signs_at == len(out) and out[-1] == char
+                signs = signs + 1 if adjacent else 1
+                signs_at = len(out) + 1
             out.append(char)
             index += 1
             if char.isalnum() or char in '_$':
@@ -401,19 +409,25 @@ REGEX_KEYWORDS = frozenset(('return', 'typeof', 'instanceof', 'in', 'of', 'new',
                             'do', 'else', 'yield', 'await'))
 
 
-def regex_allowed(out: list[str], word: str) -> bool:
+def regex_allowed(out: list[str], word: str, after_increment: bool = False) -> bool:
     """Indica si una ``/`` de JavaScript abre una expresión regular, según lo que va antes.
 
     Va antes una expresión regular al principio, tras un signo de puntuación u operador, o tras una palabra como
     ``return``. Tras ``)``, ``]``, un identificador, un número o una cadena es una división, y también tras ``++`` o
     ``--``, que son el incremento o decremento de un operando (``i++ / 2``): un ``++`` delante de una expresión
-    regular no es JavaScript válido.
+    regular no es JavaScript válido. ``after_increment`` lo calcula ``strip_comments`` en el código fuente, con sus
+    espacios: en ``a + +/x/`` o ``a+++/x/`` el último ``+`` es un operador y la ``/`` abre una expresión regular.
+
+    Args:
+        out: lo que se lleva copiado de la firma.
+        word: la palabra que va justo antes, o vacía.
+        after_increment: lo que va antes es un ``++`` o ``--`` completo, escrito junto.
     """
     if word:
         return word in REGEX_KEYWORDS
     if not out:
         return True
-    if ''.join(out[-2:])[-2:] in ('++', '--'):
+    if after_increment:
         return False
     return out[-1][-1] in '(,=:[!&|?{};+-*%<>~^'
 
