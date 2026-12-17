@@ -38,11 +38,13 @@ Cómo se integra cada versión, en este orden:
 1. `git fetch upstream` y avance rápido de `original` a `upstream/main`
    (`git push origin upstream/main:refs/heads/original`). Es solo un avance: `original` no lleva
    nada propio, así que si no fuera un fast-forward, algo va mal.
-2. Merge `--no-ff` de `original` en `main`, por una rama `feature/*`. El conflicto habitual es la
-   línea `version` de algún `plugin.json`: se queda la nuestra y se sube si el contenido de ese
-   plugin cambia, como dice la cabecera de `.oko/base.tsv`, que además recoge la base nueva.
-3. Comprobar que `git diff upstream/main main` solo toca lo que la norma permite, y pasar
-   `claude-dist plugins fork --clon <la rama>`.
+2. Merge `--no-ff` de `original` en una rama `feature/upstream-<sha>` nacida de `develop`. El
+   conflicto habitual es la línea `version` de algún `plugin.json`: se queda la nuestra y se sube si
+   el contenido de ese plugin cambia, como dice la cabecera de `.oko/base.tsv`, que además recoge la
+   base nueva.
+3. Comprobar que `git diff upstream/main <la rama>` solo toca lo que la norma permite, y pasar
+   `claude-dist plugins fork --clon <la rama>`. La rama se integra en `develop` y se publica en
+   `main` (release `develop → main`); las dos cosas las hace el publicador.
 4. Llevar ese `main` al duplicado privado, a la rama de su pin, borrando `.oko/`, y mover el pin en
    `develop` de `Asermar/fs-remote-mcp`. Ahí se para: lo siguiente ya es desplegar.
 
@@ -71,21 +73,22 @@ documentado (NeoRazorX/facturascripts#2051, 16-oct-2026). Lo que funcionó allí
 La versión larga, con el caso entero, está en el árbol de conocimiento de la casa:
 `arbol/FS/Core/un-pr-al-core-oficial.md`.
 
-## Cada PR propio entra en `main` en cuanto se abre
+## Cada PR propio entra en el fork en cuanto se abre
 
-**Abrir un PR a upstream y llevar su rama a `main` son UN solo paso, no dos.** La flota instala
+**Abrir un PR a upstream y llevar su rama al fork son UN solo paso, no dos.** La flota instala
 `main`, así que un PR que sólo existe en GitHub no lo usa nadie mientras upstream lo estudia, que
 puede ser semanas. Y no es una opción: es lo que significa `vigente`.
 
-En cuanto el PR está abierto, por una rama `feature/integra-*`:
+En cuanto el PR está abierto, por una rama `feature/integra-*` nacida de `develop`:
 
-1. Merge `--no-ff` de la rama del PR en `main`. La rama sale de `upstream/main` y `main` ya contiene
-   esa base, así que lo esperable es que funda limpio.
+1. Merge `--no-ff` de la rama del PR en esa rama. La rama del PR sale de `upstream/main` y `develop`
+   ya contiene esa base, así que lo esperable es que funda limpio.
 2. Su fila en `.oko/divergencias.tsv` con estado `vigente`, y `pendiente` en la columna del privado
    hasta que se lleve allí.
 3. Subir la línea `version` del `plugin.json` de cada plugin cuyo contenido cambie, y recogerla en
    `.oko/base.tsv`: sin la subida, los equipos no ven actualización.
-4. Los tests del plugin y `claude-dist plugins fork --clon <la rama>`, y después merge en `main`.
+4. Los tests del plugin y `claude-dist plugins fork --clon <la rama>`. Después, la rama se integra
+   en `develop` y se publica en `main`: lo hace el publicador, como con una versión de upstream.
 
 Y después, **siempre, al privado**, con el paso 4 de arriba: rama del pin, borrando `.oko/`, y el pin
 movido en `develop` de `fs-remote-mcp`. No es una decisión aparte. Lo que sí se autoriza cada vez es
@@ -103,9 +106,13 @@ desplegar ese pin.
 
 ## La topología no es la que parece: `main` es NUESTRA
 
-- `main` = lo nuestro (lo que instala la flota). `original` = el espejo de upstream.
-- El flujo va en **un solo sentido, `original` → `main`, para siempre**. **Esto no es OkoFlow**: si
-  alguien cierra la integración en el espejo, ensucia el diff de todos los PR futuros.
+- `main` = lo nuestro publicado (lo que instala la flota). `develop` = lo nuestro integrado, todavía
+  sin publicar. `original` = el espejo de upstream.
+- Desde el 7-dic-2026 el fork sigue **OkoFlow de fork** (`.okoflow`, `tipo = fork`): todo entra en
+  `develop` por una rama `feature/*` y llega a `main` sólo por release. Antes de esa fecha se
+  integraba directo en `main`.
+- El flujo va en **un solo sentido, `original` → `develop` → `main`, para siempre**: si alguien
+  cierra la integración en el espejo, ensucia el diff de todos los PR futuros.
 - Se eligió así porque **el marketplace no admite rama** y Claude Code instala de la rama por
   defecto: con `main` siendo la nuestra, no hay ajuste que cambiar en cada equipo.
 - **Las propuestas se cortan de `upstream/main`, nunca de `main`.** Con `main` llevando parches, lo
