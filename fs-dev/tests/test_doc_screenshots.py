@@ -169,6 +169,13 @@ class ValidateScenarioTest(unittest.TestCase):
             self.assertTrue(report['valid'])
 
 
+class DefaultViewportTest(unittest.TestCase):
+    """La ventana por defecto es Full HD, para que las fichas no junten columnas ni corten etiquetas."""
+
+    def test_default_viewport_is_full_hd(self):
+        self.assertEqual({'width': 1920, 'height': 1080, 'scale': 1}, SHOTS.DEFAULT_VIEWPORT)
+
+
 class PatternsTest(unittest.TestCase):
     """Patrones de datos personales y de acciones que cambian datos."""
 
