@@ -405,6 +405,22 @@ class SignatureTest(unittest.TestCase):
         """Una ``/`` tras un operando es una división: el comentario de después sí se descarta."""
         self.assertSame('a.js', 'a = b / c; // nota\nd();\n', '/** Doc. */\na = b / c; // otra nota\nd();\n')
 
+    def test_tras_un_incremento_la_barra_es_una_division(self) -> None:
+        """Tras ``++`` o ``--`` la ``/`` divide: no abre una expresión regular que descuadre las comillas."""
+        self.assertDetects('a.js', 'x = i++ / 2 + "/"; s = "http://ok.com";\n',
+                           'x = i++ / 2 + "/"; s = "http://evil.com";\n')
+        self.assertDetects('a.js', 'x = i-- / 2 + "/"; s = "http://ok.com";\n',
+                           'x = i-- / 2 + "/"; s = "http://evil.com";\n')
+        self.assertSame('a.js', 'x = i++ / 2;\n', '/** Doc. */\nx = i++ / 2; // nota / otra\n')
+        self.assertSame('a.js', 'x = i++ / 2;\n', 'x = i++ /* nota */ / 2;\n')
+
+    def test_un_signo_unario_delante_de_una_expresion_regular(self) -> None:
+        """``+ +/x/`` o ``+++/x/`` no son un incremento: la ``/`` abre una expresión regular aunque falten espacios."""
+        for before in ('x = a + +/"/; s = "http://ok";\n', 'x = a - -/"/; s = "http://ok";\n',
+                       'x = a+++/"/; s = "http://ok";\n', 'x = a + /* c */ +/"/; s = "http://ok";\n'):
+            with self.subTest(before=before):
+                self.assertDetects('a.js', before, before.replace('ok', 'evil'))
+
     def test_los_espacios_de_una_cadena_cuentan(self) -> None:
         """Quitar un espacio de dentro de una cadena cambia el código, en JavaScript y en el PHP sin php."""
         self.assertDetects('a.js', "run('ls -la');\n", "run('ls-la');\n")
