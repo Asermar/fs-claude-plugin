@@ -69,6 +69,11 @@ Cuando el usuario pide toda la documentación de un plugin (varias páginas), t�
    `parent` es el nombre de archivo con `.md`; deja huecos en `ordernum` (10, 20, 30...) para insertar páginas
    después. **Conserva el `idpublication` de las páginas ya publicadas** (y muévelo con su entrada si cambia el nombre
    del archivo): la forja reconoce la página por él.
+
+   **No cuelgues todas las páginas de una página raíz.** La página de presentación del plugin («qué puedes hacer y
+   por dónde empezar») va suelta, sin hijas: cada bloque temático (conexión, configuración, cada pantalla...) es una
+   página de primer nivel, y solo sus páginas de detalle llevan `parent`. Lo mismo en `Dev`: la página general de
+   puntos de extensión o de la API no es padre de las demás. El orden lo da `ordernum`, no el anidamiento.
 3. **Instalación y plan de datos** comunes (ver [Antes de capturar](#antes-de-capturar)), con los registros reservados
    para cada página.
 4. **Reparto.** Si repartes las páginas entre varios redactores en paralelo, dales a todos el mismo **briefing**: el
