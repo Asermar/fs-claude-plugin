@@ -125,7 +125,8 @@ entre comillas.
    usuario) y `controllers` (los controladores de las pantallas que explica, separados por comas **sin espacios**), con
    un máximo de 300 caracteres cada uno, y `visibility`, que es un booleano JSON (`true` o `false`, sin comillas;
    nunca `"public"`). `parent`, si la página cuelga de otra, es el **nombre de archivo de la página padre con `.md`**
-   (`configuracion.md`), no su permalink. Conserva las páginas que ya hubiera y no toques el `idpublication` ni los
+   (`configuracion.md`), no su permalink. La página de presentación o índice del plugin nunca es padre de las demás:
+   las páginas de primer nivel van sin `parent` y solo las de detalle cuelgan de su bloque. Conserva las páginas que ya hubiera y no toques el `idpublication` ni los
    `assets` de una página ya publicada: los escribe `forja_publish_doc_page` para reconocerla en la web.
 10. **Valida** con `create-doc-structure.py <raíz> --check` (comprueba `forja.json`: tipos, `parent` con `.md`,
     `controllers` sin espacios). Comprueba que el cuerpo tiene al menos 300 caracteres (la forja rechaza los más
