@@ -712,6 +712,24 @@ export const facturaClienteMetadata: ModelMetadata = {
             ]
         },
         {
+            "name": "motivorect",
+            "sqlType": "character varying(20)",
+            "tsType": "string",
+            "nullable": true,
+            "isPrimaryKey": false,
+            "isReadonly": false,
+            "isRequired": false,
+            "label": "motivorect",
+            "maxLength": 20,
+            "description": "Motivo de la rectificación (solo en facturas rectificativas; vacío si no se indica). Claves del core: ES_80_1_2_6 (devoluciones, descuentos, cambios de precio), ES_80_3 (concurso de acreedores), ES_80_4 (créditos incobrables) y ES_OTHER (otras causas). Los plugins pueden añadir otras.",
+            "availability": [
+                {
+                    "source": "core",
+                    "since": "2026.72"
+                }
+            ]
+        },
+        {
             "name": "neto",
             "sqlType": "double precision",
             "tsType": "number",
@@ -891,7 +909,7 @@ export const facturaClienteMetadata: ModelMetadata = {
             "name": "pagada",
             "sqlType": "boolean",
             "tsType": "boolean",
-            "nullable": true,
+            "nullable": false,
             "isPrimaryKey": false,
             "isReadonly": false,
             "isRequired": false,
@@ -1099,7 +1117,7 @@ export const facturaClienteMetadata: ModelMetadata = {
             "name": "vencida",
             "sqlType": "boolean",
             "tsType": "boolean",
-            "nullable": true,
+            "nullable": false,
             "isPrimaryKey": false,
             "isReadonly": false,
             "isRequired": false,
@@ -1237,12 +1255,12 @@ export const facturaClienteMetadata: ModelMetadata = {
         }
     ],
     "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
             "core": {
-                "latest": "2026.7",
-                "tags": 67
+                "latest": "2026.95",
+                "tags": 72
             }
         }
     },

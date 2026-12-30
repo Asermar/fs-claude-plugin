@@ -58,7 +58,7 @@ export const retencionMetadata: ModelMetadata = {
             "isPrimaryKey": false,
             "isReadonly": false,
             "isRequired": false,
-            "label": "Cuenta retenciones ventas",
+            "label": "Subcuenta de retenciones para ventas",
             "maxLength": 15,
             "description": "Subcuenta contable de la retención en ventas (cliente).",
             "widget": "subcuenta",
@@ -139,6 +139,62 @@ export const retencionMetadata: ModelMetadata = {
         },
         {
             "type": "hasMany",
+            "targetModel": "linea_albaran_cliente",
+            "targetTable": "lineasalbaranescli",
+            "localColumn": "codretencion",
+            "remoteColumn": "codretencion"
+        },
+        {
+            "type": "hasMany",
+            "targetModel": "linea_albaran_proveedor",
+            "targetTable": "lineasalbaranesprov",
+            "localColumn": "codretencion",
+            "remoteColumn": "codretencion"
+        },
+        {
+            "type": "hasMany",
+            "targetModel": "linea_factura_cliente",
+            "targetTable": "lineasfacturascli",
+            "localColumn": "codretencion",
+            "remoteColumn": "codretencion"
+        },
+        {
+            "type": "hasMany",
+            "targetModel": "linea_factura_proveedor",
+            "targetTable": "lineasfacturasprov",
+            "localColumn": "codretencion",
+            "remoteColumn": "codretencion"
+        },
+        {
+            "type": "hasMany",
+            "targetModel": "linea_pedido_cliente",
+            "targetTable": "lineaspedidoscli",
+            "localColumn": "codretencion",
+            "remoteColumn": "codretencion"
+        },
+        {
+            "type": "hasMany",
+            "targetModel": "linea_pedido_proveedor",
+            "targetTable": "lineaspedidosprov",
+            "localColumn": "codretencion",
+            "remoteColumn": "codretencion"
+        },
+        {
+            "type": "hasMany",
+            "targetModel": "linea_presupuesto_cliente",
+            "targetTable": "lineaspresupuestoscli",
+            "localColumn": "codretencion",
+            "remoteColumn": "codretencion"
+        },
+        {
+            "type": "hasMany",
+            "targetModel": "linea_presupuesto_proveedor",
+            "targetTable": "lineaspresupuestosprov",
+            "localColumn": "codretencion",
+            "remoteColumn": "codretencion"
+        },
+        {
+            "type": "hasMany",
             "targetModel": "proveedor",
             "targetTable": "proveedores",
             "localColumn": "codretencion",
@@ -153,12 +209,12 @@ export const retencionMetadata: ModelMetadata = {
         }
     ],
     "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
             "core": {
-                "latest": "2026.7",
-                "tags": 67
+                "latest": "2026.95",
+                "tags": 72
             }
         }
     },
