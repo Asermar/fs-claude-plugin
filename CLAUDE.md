@@ -39,9 +39,9 @@ Cómo se integra cada versión, en este orden:
    (`git push origin upstream/main:refs/heads/original`). Es solo un avance: `original` no lleva
    nada propio, así que si no fuera un fast-forward, algo va mal.
 2. Merge `--no-ff` de `original` en una rama `feature/upstream-<sha>` nacida de `develop`. El
-   conflicto habitual es la línea `version` de algún `plugin.json`: se queda la nuestra y se sube si
-   el contenido de ese plugin cambia, como dice la cabecera de `.oko/base.tsv`, que además recoge la
-   base nueva.
+   conflicto habitual es la línea `version` de algún `plugin.json`: se queda la nuestra, **sin
+   subirla**, y la columna de upstream de `.oko/base.tsv` recoge la base nueva. La versión propia la
+   sube el publicador al publicar (ver «Quién sube la versión», más abajo).
 3. Comprobar que `git diff upstream/main <la rama>` solo toca lo que la norma permite, y pasar
    `claude-dist plugins fork --clon <la rama>`. La rama se integra en `develop` y se publica en
    `main` (release `develop → main`); las dos cosas las hace el publicador.
@@ -85,10 +85,17 @@ En cuanto el PR está abierto, por una rama `feature/integra-*` nacida de `devel
    ya contiene esa base, así que lo esperable es que funda limpio.
 2. Su fila en `.oko/divergencias.tsv` con estado `vigente`, y `pendiente` en la columna del privado
    hasta que se lleve allí.
-3. Subir la línea `version` del `plugin.json` de cada plugin cuyo contenido cambie, y recogerla en
-   `.oko/base.tsv`: sin la subida, los equipos no ven actualización.
+3. **No subir** la línea `version` de ningún `plugin.json`: la sube el publicador al publicar (ver
+   «Quién sube la versión», más abajo).
 4. Los tests del plugin y `claude-dist plugins fork --clon <la rama>`. Después, la rama se integra
    en `develop` y se publica en `main`: lo hace el publicador, como con una versión de upstream.
+
+**Quién sube la versión.** La línea `version` de cada `plugin.json` y la columna `nuestra` de
+`.oko/base.tsv` las escribe **el publicador**, al publicar en `main`, y sube la de cada plugin cuyo
+contenido cambie: sin esa subida, los equipos no ven actualización. Ninguna rama `feature/*` la toca.
+Es la norma general de la casa (una rama no escribe el changelog ni la versión: los escribe quien
+publica), y este documento la contradijo hasta el 30-dic-2026, cuando la rama de integración del
+PR #41 subió fs-mcp a 2.12.2 por seguir el paso 3 anterior.
 
 Y después, **siempre, al privado**, con el paso 4 de arriba: rama del pin, borrando `.oko/`, y el pin
 movido en `develop` de `fs-remote-mcp`. No es una decisión aparte. Lo que sí se autoriza cada vez es
