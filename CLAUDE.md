@@ -43,7 +43,7 @@ Cómo se integra cada versión, en este orden:
    subirla**, y la columna de upstream de `.oko/base.tsv` recoge la base nueva. La versión propia la
    sube el publicador al publicar (ver «Quién sube la versión», más abajo).
 3. Comprobar que `git diff upstream/main <la rama>` solo toca lo que la norma permite, y pasar
-   `claude-dist plugins fork --clon <la rama>`. La rama se integra en `develop` y se publica en
+   `claude-dist plugins fork --clon <ruta de la copia de la rama>`. La rama se integra en `develop` y se publica en
    `main` (release `develop → main`); las dos cosas las hace el publicador.
 4. Llevar ese `main` al duplicado privado, a la rama de su pin, borrando `.oko/`, y mover el pin en
    `develop` de `Asermar/fs-remote-mcp`. Ahí se para: lo siguiente ya es desplegar.
@@ -65,10 +65,21 @@ documentado (NeoRazorX/facturascripts#2051, 16-oct-2026). Lo que funcionó allí
   qué se ejecutó y qué no.
 - **Las decisiones discutibles, explicadas antes de que las pregunten**, y una línea para quien
   dependa del comportamiento que cambia.
+- **Ni la `version` de un `plugin.json` ni el changelog**: los sube el mantenedor al publicar.
+  Salvo la nuestra de #21, todas las subidas de versión de upstream las ha hecho él, y aquella,
+  `fs-dev` 1.10.3, chocó con su 1.10.4 en la publicación siguiente. La línea
+  «Actualiza la versión del subplugin…» de «Versiones, instalación y recarga» es para quien publica
+  upstream, no para un PR.
 - **Antes de abrirlo:** supervisor de codificación, revisión de seguridad del lenguaje, y
   `git merge-tree` contra el `upstream/main` del día.
 - **Al fusionarse**, upstream puede retocarlo: se compara lo fusionado con lo nuestro antes de pasar
   la fila a `retirado`.
+- **Y en cuanto se comprueba que está integrado, se limpia**: la copia de `okoworktree` y la rama del
+  PR, local y en `origin`. Mientras el PR está abierto se conservan, porque puede llegar un comentario
+  del mantenedor y haber que trabajar sobre ellas; integrado, ya no sirven y estorban. Dicho por Alexis
+  el 31-dic-2026, cuando aparecieron 23 copias de PR fusionados semanas atrás sin retirar, seis de ellas
+  con ramas cuyo contenido había entrado en upstream rehecho en otros PR, que git ya no podía reconocer
+  como fusionadas.
 
 La versión larga, con el caso entero, está en el árbol de conocimiento de la casa:
 `arbol/FS/Core/un-pr-al-core-oficial.md`.
@@ -87,7 +98,7 @@ En cuanto el PR está abierto, por una rama `feature/integra-*` nacida de `devel
    hasta que se lleve allí.
 3. **No subir** la línea `version` de ningún `plugin.json`: la sube el publicador al publicar (ver
    «Quién sube la versión», más abajo).
-4. Los tests del plugin y `claude-dist plugins fork --clon <la rama>`. Después, la rama se integra
+4. Los tests del plugin y `claude-dist plugins fork --clon <ruta de la copia de la rama>`. Después, la rama se integra
    en `develop` y se publica en `main`: lo hace el publicador, como con una versión de upstream.
 
 **Quién sube la versión.** La línea `version` de cada `plugin.json` y la columna `nuestra` de
