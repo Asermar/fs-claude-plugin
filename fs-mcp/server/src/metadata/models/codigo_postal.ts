@@ -190,15 +190,16 @@ export const codigoPostalMetadata: ModelMetadata = {
         },
         {
             "name": "number",
-            "sqlType": "integer",
-            "tsType": "number",
+            "sqlType": "character varying(10)",
+            "tsType": "string",
             "nullable": false,
             "isPrimaryKey": false,
             "isReadonly": false,
             "isRequired": true,
             "label": "Número",
-            "description": "Número de código postal.",
-            "widget": "number",
+            "maxLength": 10,
+            "description": "Código postal, como texto de hasta 10 caracteres. Antes de la versión 2026.8 era un número entero, sin ceros iniciales.",
+            "widget": "text",
             "availability": [
                 {
                     "source": "core",
@@ -251,12 +252,12 @@ export const codigoPostalMetadata: ModelMetadata = {
         }
     ],
     "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
             "core": {
-                "latest": "2026.7",
-                "tags": 67
+                "latest": "2026.95",
+                "tags": 72
             }
         }
     }

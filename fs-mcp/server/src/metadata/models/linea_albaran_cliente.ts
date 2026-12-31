@@ -76,6 +76,30 @@ export const lineaAlbaranClienteMetadata: ModelMetadata = {
             ]
         },
         {
+            "name": "codretencion",
+            "sqlType": "character varying(10)",
+            "tsType": "string",
+            "nullable": true,
+            "isPrimaryKey": false,
+            "isReadonly": false,
+            "isRequired": false,
+            "label": "codretencion",
+            "maxLength": 10,
+            "description": "Retención (IRPF) aplicada a la línea. Su porcentaje es el que recoge `irpf`; vacía si la línea no lleva retención o si `irpf` no corresponde a ninguna.",
+            "foreignKey": {
+                "table": "retenciones",
+                "column": "codretencion",
+                "onDelete": "SET NULL",
+                "onUpdate": "CASCADE"
+            },
+            "availability": [
+                {
+                    "source": "core",
+                    "since": "2026.72"
+                }
+            ]
+        },
+        {
             "name": "coste",
             "sqlType": "double precision",
             "tsType": "number",
@@ -507,6 +531,13 @@ export const lineaAlbaranClienteMetadata: ModelMetadata = {
         },
         {
             "type": "belongsTo",
+            "targetModel": "retencion",
+            "targetTable": "retenciones",
+            "localColumn": "codretencion",
+            "remoteColumn": "codretencion"
+        },
+        {
+            "type": "belongsTo",
             "targetModel": "producto",
             "targetTable": "productos",
             "localColumn": "idproducto",
@@ -521,12 +552,12 @@ export const lineaAlbaranClienteMetadata: ModelMetadata = {
         }
     ],
     "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
             "core": {
-                "latest": "2026.7",
-                "tags": 67
+                "latest": "2026.95",
+                "tags": 72
             }
         }
     },

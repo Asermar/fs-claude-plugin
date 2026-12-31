@@ -19325,12 +19325,12 @@ var init_agencia_transporte = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -19687,12 +19687,12 @@ var init_agente = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -20947,12 +20947,12 @@ var init_albaran_cliente = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -21949,12 +21949,12 @@ var init_albaran_proveedor = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -22321,12 +22321,12 @@ var init_almacen = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -22505,12 +22505,12 @@ var init_api_access = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -22667,6 +22667,25 @@ var init_api_key = __esm({
           ]
         },
         {
+          "name": "lastuseragent",
+          "sqlType": "character varying(255)",
+          "tsType": "string",
+          "nullable": true,
+          "isPrimaryKey": false,
+          "isReadonly": true,
+          "isRequired": false,
+          "label": "User agent",
+          "maxLength": 255,
+          "description": "User agent del cliente que us\xF3 la API key por \xFAltima vez.",
+          "widget": "text",
+          "availability": [
+            {
+              "source": "core",
+              "since": "2026.8"
+            }
+          ]
+        },
+        {
           "name": "id",
           "sqlType": "serial",
           "tsType": "number",
@@ -22736,12 +22755,12 @@ var init_api_key = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -23086,12 +23105,12 @@ var init_asiento = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -23190,12 +23209,12 @@ var init_atributo = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -23366,12 +23385,12 @@ var init_atributo_valor = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -23575,12 +23594,12 @@ var init_attached_file = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -23800,12 +23819,12 @@ var init_attached_file_relation = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -24092,12 +24111,12 @@ var init_ciudad = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -24889,12 +24908,12 @@ var init_cliente = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -25116,15 +25135,16 @@ var init_codigo_postal = __esm({
         },
         {
           "name": "number",
-          "sqlType": "integer",
-          "tsType": "number",
+          "sqlType": "character varying(10)",
+          "tsType": "string",
           "nullable": false,
           "isPrimaryKey": false,
           "isReadonly": false,
           "isRequired": true,
           "label": "N\xFAmero",
-          "description": "N\xFAmero de c\xF3digo postal.",
-          "widget": "number",
+          "maxLength": 10,
+          "description": "C\xF3digo postal, como texto de hasta 10 caracteres. Antes de la versi\xF3n 2026.8 era un n\xFAmero entero, sin ceros iniciales.",
+          "widget": "text",
           "availability": [
             {
               "source": "core",
@@ -25177,12 +25197,12 @@ var init_codigo_postal = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -25254,12 +25274,12 @@ var init_concepto_partida = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -25884,12 +25904,12 @@ var init_contacto = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -26306,12 +26326,12 @@ var init_cron_job = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -26581,12 +26601,12 @@ var init_cuenta = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -26816,12 +26836,12 @@ var init_cuenta_banco = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -27024,12 +27044,12 @@ var init_cuenta_banco_cliente = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -27194,12 +27214,12 @@ var init_cuenta_banco_proveedor = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -27286,12 +27306,12 @@ var init_cuenta_especial = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -27377,12 +27397,12 @@ var init_diario = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -27610,12 +27630,12 @@ var init_divisa = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -27798,12 +27818,12 @@ var init_doc_transformation = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -28080,12 +28100,12 @@ var init_ejercicio = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -28267,12 +28287,12 @@ var init_email_notification = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -28563,12 +28583,12 @@ var init_email_sent = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -29171,12 +29191,12 @@ var init_empresa = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -29626,12 +29646,12 @@ var init_estado_documento = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -29730,12 +29750,12 @@ var init_fabricante = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -30458,6 +30478,24 @@ var init_factura_cliente = __esm({
           ]
         },
         {
+          "name": "motivorect",
+          "sqlType": "character varying(20)",
+          "tsType": "string",
+          "nullable": true,
+          "isPrimaryKey": false,
+          "isReadonly": false,
+          "isRequired": false,
+          "label": "motivorect",
+          "maxLength": 20,
+          "description": "Motivo de la rectificaci\xF3n (solo en facturas rectificativas; vac\xEDo si no se indica). Claves del core: ES_80_1_2_6 (devoluciones, descuentos, cambios de precio), ES_80_3 (concurso de acreedores), ES_80_4 (cr\xE9ditos incobrables) y ES_OTHER (otras causas). Los plugins pueden a\xF1adir otras.",
+          "availability": [
+            {
+              "source": "core",
+              "since": "2026.72"
+            }
+          ]
+        },
+        {
           "name": "neto",
           "sqlType": "double precision",
           "tsType": "number",
@@ -30637,7 +30675,7 @@ var init_factura_cliente = __esm({
           "name": "pagada",
           "sqlType": "boolean",
           "tsType": "boolean",
-          "nullable": true,
+          "nullable": false,
           "isPrimaryKey": false,
           "isReadonly": false,
           "isRequired": false,
@@ -30845,7 +30883,7 @@ var init_factura_cliente = __esm({
           "name": "vencida",
           "sqlType": "boolean",
           "tsType": "boolean",
-          "nullable": true,
+          "nullable": false,
           "isPrimaryKey": false,
           "isReadonly": false,
           "isRequired": false,
@@ -30983,12 +31021,12 @@ var init_factura_cliente = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -31750,6 +31788,24 @@ var init_factura_proveedor = __esm({
           ]
         },
         {
+          "name": "motivorect",
+          "sqlType": "character varying(20)",
+          "tsType": "string",
+          "nullable": true,
+          "isPrimaryKey": false,
+          "isReadonly": false,
+          "isRequired": false,
+          "label": "motivorect",
+          "maxLength": 20,
+          "description": "Motivo de la rectificaci\xF3n (solo en facturas rectificativas; vac\xEDo si no se indica). Claves del core: ES_80_1_2_6 (devoluciones, descuentos, cambios de precio), ES_80_3 (concurso de acreedores), ES_80_4 (cr\xE9ditos incobrables) y ES_OTHER (otras causas). Los plugins pueden a\xF1adir otras.",
+          "availability": [
+            {
+              "source": "core",
+              "since": "2026.72"
+            }
+          ]
+        },
+        {
           "name": "neto",
           "sqlType": "double precision",
           "tsType": "number",
@@ -31929,7 +31985,7 @@ var init_factura_proveedor = __esm({
           "name": "pagada",
           "sqlType": "boolean",
           "tsType": "boolean",
-          "nullable": true,
+          "nullable": false,
           "isPrimaryKey": false,
           "isReadonly": false,
           "isRequired": false,
@@ -32100,7 +32156,7 @@ var init_factura_proveedor = __esm({
           "name": "vencida",
           "sqlType": "boolean",
           "tsType": "boolean",
-          "nullable": true,
+          "nullable": false,
           "isPrimaryKey": false,
           "isReadonly": false,
           "isRequired": false,
@@ -32224,12 +32280,12 @@ var init_factura_proveedor = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -32358,7 +32414,7 @@ var init_familia = __esm({
           "isPrimaryKey": false,
           "isReadonly": false,
           "isRequired": false,
-          "label": "Cuenta retenciones ventas",
+          "label": "Subcuenta de retenciones para compras",
           "maxLength": 15,
           "description": "Subcuenta contable a usar para retenciones IRPF en compras.",
           "widget": "subcuenta",
@@ -32498,12 +32554,12 @@ var init_familia = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -32677,7 +32733,7 @@ var init_forma_pago = __esm({
           "name": "pagado",
           "sqlType": "boolean",
           "tsType": "boolean",
-          "nullable": true,
+          "nullable": false,
           "isPrimaryKey": false,
           "isReadonly": false,
           "isRequired": false,
@@ -32825,12 +32881,12 @@ var init_forma_pago = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -33099,12 +33155,12 @@ var init_formato_documento = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -33237,12 +33293,12 @@ var init_grupo_clientes = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -33353,12 +33409,12 @@ var init_identificador_fiscal = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -33723,12 +33779,12 @@ var init_impuesto = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -33813,7 +33869,7 @@ var init_impuesto_zona = __esm({
           "label": "Provincia",
           "maxLength": 10,
           "description": "C\xF3digo ISO de la provincia donde aplica la regla.",
-          "widget": "autocomplete",
+          "widget": "select",
           "availability": [
             {
               "source": "core",
@@ -33924,12 +33980,12 @@ var init_impuesto_zona = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -34012,6 +34068,30 @@ var init_linea_albaran_cliente = __esm({
               "source": "core",
               "since": "2018.03",
               "sinceFirstTag": true
+            }
+          ]
+        },
+        {
+          "name": "codretencion",
+          "sqlType": "character varying(10)",
+          "tsType": "string",
+          "nullable": true,
+          "isPrimaryKey": false,
+          "isReadonly": false,
+          "isRequired": false,
+          "label": "codretencion",
+          "maxLength": 10,
+          "description": "Retenci\xF3n (IRPF) aplicada a la l\xEDnea. Su porcentaje es el que recoge `irpf`; vac\xEDa si la l\xEDnea no lleva retenci\xF3n o si `irpf` no corresponde a ninguna.",
+          "foreignKey": {
+            "table": "retenciones",
+            "column": "codretencion",
+            "onDelete": "SET NULL",
+            "onUpdate": "CASCADE"
+          },
+          "availability": [
+            {
+              "source": "core",
+              "since": "2026.72"
             }
           ]
         },
@@ -34447,6 +34527,13 @@ var init_linea_albaran_cliente = __esm({
         },
         {
           "type": "belongsTo",
+          "targetModel": "retencion",
+          "targetTable": "retenciones",
+          "localColumn": "codretencion",
+          "remoteColumn": "codretencion"
+        },
+        {
+          "type": "belongsTo",
           "targetModel": "producto",
           "targetTable": "productos",
           "localColumn": "idproducto",
@@ -34461,12 +34548,12 @@ var init_linea_albaran_cliente = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -34571,6 +34658,30 @@ var init_linea_albaran_proveedor = __esm({
               "source": "core",
               "since": "2018.03",
               "sinceFirstTag": true
+            }
+          ]
+        },
+        {
+          "name": "codretencion",
+          "sqlType": "character varying(10)",
+          "tsType": "string",
+          "nullable": true,
+          "isPrimaryKey": false,
+          "isReadonly": false,
+          "isRequired": false,
+          "label": "codretencion",
+          "maxLength": 10,
+          "description": "Retenci\xF3n (IRPF) aplicada a la l\xEDnea. Su porcentaje es el que recoge `irpf`; vac\xEDa si la l\xEDnea no lleva retenci\xF3n o si `irpf` no corresponde a ninguna.",
+          "foreignKey": {
+            "table": "retenciones",
+            "column": "codretencion",
+            "onDelete": "SET NULL",
+            "onUpdate": "CASCADE"
+          },
+          "availability": [
+            {
+              "source": "core",
+              "since": "2026.72"
             }
           ]
         },
@@ -34929,6 +35040,13 @@ var init_linea_albaran_proveedor = __esm({
         },
         {
           "type": "belongsTo",
+          "targetModel": "retencion",
+          "targetTable": "retenciones",
+          "localColumn": "codretencion",
+          "remoteColumn": "codretencion"
+        },
+        {
+          "type": "belongsTo",
           "targetModel": "producto",
           "targetTable": "productos",
           "localColumn": "idproducto",
@@ -34943,12 +35061,12 @@ var init_linea_albaran_proveedor = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -35031,6 +35149,30 @@ var init_linea_factura_cliente = __esm({
               "source": "core",
               "since": "2018.03",
               "sinceFirstTag": true
+            }
+          ]
+        },
+        {
+          "name": "codretencion",
+          "sqlType": "character varying(10)",
+          "tsType": "string",
+          "nullable": true,
+          "isPrimaryKey": false,
+          "isReadonly": false,
+          "isRequired": false,
+          "label": "codretencion",
+          "maxLength": 10,
+          "description": "Retenci\xF3n (IRPF) aplicada a la l\xEDnea. Su porcentaje es el que recoge `irpf`; vac\xEDa si la l\xEDnea no lleva retenci\xF3n o si `irpf` no corresponde a ninguna.",
+          "foreignKey": {
+            "table": "retenciones",
+            "column": "codretencion",
+            "onDelete": "SET NULL",
+            "onUpdate": "CASCADE"
+          },
+          "availability": [
+            {
+              "source": "core",
+              "since": "2026.72"
             }
           ]
         },
@@ -35497,6 +35639,13 @@ var init_linea_factura_cliente = __esm({
         },
         {
           "type": "belongsTo",
+          "targetModel": "retencion",
+          "targetTable": "retenciones",
+          "localColumn": "codretencion",
+          "remoteColumn": "codretencion"
+        },
+        {
+          "type": "belongsTo",
           "targetModel": "producto",
           "targetTable": "productos",
           "localColumn": "idproducto",
@@ -35511,12 +35660,12 @@ var init_linea_factura_cliente = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -35621,6 +35770,30 @@ var init_linea_factura_proveedor = __esm({
               "source": "core",
               "since": "2018.03",
               "sinceFirstTag": true
+            }
+          ]
+        },
+        {
+          "name": "codretencion",
+          "sqlType": "character varying(10)",
+          "tsType": "string",
+          "nullable": true,
+          "isPrimaryKey": false,
+          "isReadonly": false,
+          "isRequired": false,
+          "label": "codretencion",
+          "maxLength": 10,
+          "description": "Retenci\xF3n (IRPF) aplicada a la l\xEDnea. Su porcentaje es el que recoge `irpf`; vac\xEDa si la l\xEDnea no lleva retenci\xF3n o si `irpf` no corresponde a ninguna.",
+          "foreignKey": {
+            "table": "retenciones",
+            "column": "codretencion",
+            "onDelete": "SET NULL",
+            "onUpdate": "CASCADE"
+          },
+          "availability": [
+            {
+              "source": "core",
+              "since": "2026.72"
             }
           ]
         },
@@ -36010,6 +36183,13 @@ var init_linea_factura_proveedor = __esm({
         },
         {
           "type": "belongsTo",
+          "targetModel": "retencion",
+          "targetTable": "retenciones",
+          "localColumn": "codretencion",
+          "remoteColumn": "codretencion"
+        },
+        {
+          "type": "belongsTo",
           "targetModel": "producto",
           "targetTable": "productos",
           "localColumn": "idproducto",
@@ -36024,12 +36204,12 @@ var init_linea_factura_proveedor = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -36133,6 +36313,30 @@ var init_linea_pedido_cliente = __esm({
               "source": "core",
               "since": "2018.03",
               "sinceFirstTag": true
+            }
+          ]
+        },
+        {
+          "name": "codretencion",
+          "sqlType": "character varying(10)",
+          "tsType": "string",
+          "nullable": true,
+          "isPrimaryKey": false,
+          "isReadonly": false,
+          "isRequired": false,
+          "label": "codretencion",
+          "maxLength": 10,
+          "description": "Retenci\xF3n (IRPF) aplicada a la l\xEDnea. Su porcentaje es el que recoge `irpf`; vac\xEDa si la l\xEDnea no lleva retenci\xF3n o si `irpf` no corresponde a ninguna.",
+          "foreignKey": {
+            "table": "retenciones",
+            "column": "codretencion",
+            "onDelete": "SET NULL",
+            "onUpdate": "CASCADE"
+          },
+          "availability": [
+            {
+              "source": "core",
+              "since": "2026.72"
             }
           ]
         },
@@ -36561,6 +36765,13 @@ var init_linea_pedido_cliente = __esm({
         },
         {
           "type": "belongsTo",
+          "targetModel": "retencion",
+          "targetTable": "retenciones",
+          "localColumn": "codretencion",
+          "remoteColumn": "codretencion"
+        },
+        {
+          "type": "belongsTo",
           "targetModel": "producto",
           "targetTable": "productos",
           "localColumn": "idproducto",
@@ -36582,12 +36793,12 @@ var init_linea_pedido_cliente = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -36691,6 +36902,30 @@ var init_linea_pedido_proveedor = __esm({
               "source": "core",
               "since": "2018.03",
               "sinceFirstTag": true
+            }
+          ]
+        },
+        {
+          "name": "codretencion",
+          "sqlType": "character varying(10)",
+          "tsType": "string",
+          "nullable": true,
+          "isPrimaryKey": false,
+          "isReadonly": false,
+          "isRequired": false,
+          "label": "codretencion",
+          "maxLength": 10,
+          "description": "Retenci\xF3n (IRPF) aplicada a la l\xEDnea. Su porcentaje es el que recoge `irpf`; vac\xEDa si la l\xEDnea no lleva retenci\xF3n o si `irpf` no corresponde a ninguna.",
+          "foreignKey": {
+            "table": "retenciones",
+            "column": "codretencion",
+            "onDelete": "SET NULL",
+            "onUpdate": "CASCADE"
+          },
+          "availability": [
+            {
+              "source": "core",
+              "since": "2026.72"
             }
           ]
         },
@@ -37042,6 +37277,13 @@ var init_linea_pedido_proveedor = __esm({
         },
         {
           "type": "belongsTo",
+          "targetModel": "retencion",
+          "targetTable": "retenciones",
+          "localColumn": "codretencion",
+          "remoteColumn": "codretencion"
+        },
+        {
+          "type": "belongsTo",
           "targetModel": "pedido_proveedor",
           "targetTable": "pedidosprov",
           "localColumn": "idpedido",
@@ -37063,12 +37305,12 @@ var init_linea_pedido_proveedor = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -37151,6 +37393,30 @@ var init_linea_presupuesto_cliente = __esm({
               "source": "core",
               "since": "2018.03",
               "sinceFirstTag": true
+            }
+          ]
+        },
+        {
+          "name": "codretencion",
+          "sqlType": "character varying(10)",
+          "tsType": "string",
+          "nullable": true,
+          "isPrimaryKey": false,
+          "isReadonly": false,
+          "isRequired": false,
+          "label": "codretencion",
+          "maxLength": 10,
+          "description": "Retenci\xF3n (IRPF) aplicada a la l\xEDnea. Su porcentaje es el que recoge `irpf`; vac\xEDa si la l\xEDnea no lleva retenci\xF3n o si `irpf` no corresponde a ninguna.",
+          "foreignKey": {
+            "table": "retenciones",
+            "column": "codretencion",
+            "onDelete": "SET NULL",
+            "onUpdate": "CASCADE"
+          },
+          "availability": [
+            {
+              "source": "core",
+              "since": "2026.72"
             }
           ]
         },
@@ -37579,6 +37845,13 @@ var init_linea_presupuesto_cliente = __esm({
         },
         {
           "type": "belongsTo",
+          "targetModel": "retencion",
+          "targetTable": "retenciones",
+          "localColumn": "codretencion",
+          "remoteColumn": "codretencion"
+        },
+        {
+          "type": "belongsTo",
           "targetModel": "presupuesto_cliente",
           "targetTable": "presupuestoscli",
           "localColumn": "idpresupuesto",
@@ -37600,12 +37873,12 @@ var init_linea_presupuesto_cliente = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -37709,6 +37982,30 @@ var init_linea_presupuesto_proveedor = __esm({
               "source": "core",
               "since": "2018.03",
               "sinceFirstTag": true
+            }
+          ]
+        },
+        {
+          "name": "codretencion",
+          "sqlType": "character varying(10)",
+          "tsType": "string",
+          "nullable": true,
+          "isPrimaryKey": false,
+          "isReadonly": false,
+          "isRequired": false,
+          "label": "codretencion",
+          "maxLength": 10,
+          "description": "Retenci\xF3n (IRPF) aplicada a la l\xEDnea. Su porcentaje es el que recoge `irpf`; vac\xEDa si la l\xEDnea no lleva retenci\xF3n o si `irpf` no corresponde a ninguna.",
+          "foreignKey": {
+            "table": "retenciones",
+            "column": "codretencion",
+            "onDelete": "SET NULL",
+            "onUpdate": "CASCADE"
+          },
+          "availability": [
+            {
+              "source": "core",
+              "since": "2026.72"
             }
           ]
         },
@@ -38060,6 +38357,13 @@ var init_linea_presupuesto_proveedor = __esm({
         },
         {
           "type": "belongsTo",
+          "targetModel": "retencion",
+          "targetTable": "retenciones",
+          "localColumn": "codretencion",
+          "remoteColumn": "codretencion"
+        },
+        {
+          "type": "belongsTo",
           "targetModel": "presupuesto_proveedor",
           "targetTable": "presupuestosprov",
           "localColumn": "idpresupuesto",
@@ -38081,12 +38385,12 @@ var init_linea_presupuesto_proveedor = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -38341,12 +38645,12 @@ var init_log_message = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -38521,12 +38825,12 @@ var init_page = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -38667,12 +38971,12 @@ var init_page_filter = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -38850,12 +39154,12 @@ var init_page_option = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -39112,12 +39416,12 @@ var init_pago_cliente = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -39319,12 +39623,12 @@ var init_pago_proveedor = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -39604,12 +39908,12 @@ var init_pais = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -40092,12 +40396,12 @@ var init_partida = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -41256,12 +41560,12 @@ var init_pedido_cliente = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -42277,12 +42581,12 @@ var init_pedido_proveedor = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -43442,12 +43746,12 @@ var init_presupuesto_cliente = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -44431,12 +44735,12 @@ var init_presupuesto_proveedor = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -44643,7 +44947,7 @@ var init_producto = __esm({
           "isPrimaryKey": false,
           "isReadonly": false,
           "isRequired": false,
-          "label": "Cuenta retenciones ventas",
+          "label": "Subcuenta de retenciones para compras",
           "maxLength": 15,
           "description": "Subcuenta contable a usar para retenciones IRPF en compras.",
           "widget": "subcuenta",
@@ -45071,12 +45375,12 @@ var init_producto = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -45237,12 +45541,12 @@ var init_producto_imagen = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -45553,12 +45857,12 @@ var init_producto_proveedor = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -46206,12 +46510,12 @@ var init_proveedor = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -46317,7 +46621,7 @@ var init_provincia = __esm({
           "nullable": true,
           "isPrimaryKey": false,
           "isReadonly": false,
-          "isRequired": true,
+          "isRequired": false,
           "label": "ISO",
           "maxLength": 10,
           "description": "C\xF3digo ISO 3166-2 de la provincia/regi\xF3n (ej: ES-M para Madrid).",
@@ -46582,12 +46886,12 @@ var init_provincia = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -46921,12 +47225,12 @@ var init_punto_interes_ciudad = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -47247,7 +47551,7 @@ var init_recibo_cliente = __esm({
           "name": "pagado",
           "sqlType": "boolean",
           "tsType": "boolean",
-          "nullable": true,
+          "nullable": false,
           "isPrimaryKey": false,
           "isReadonly": false,
           "isRequired": false,
@@ -47266,7 +47570,7 @@ var init_recibo_cliente = __esm({
           "name": "vencido",
           "sqlType": "boolean",
           "tsType": "boolean",
-          "nullable": true,
+          "nullable": false,
           "isPrimaryKey": false,
           "isReadonly": false,
           "isRequired": false,
@@ -47337,12 +47641,12 @@ var init_recibo_cliente = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -47644,7 +47948,7 @@ var init_recibo_proveedor = __esm({
           "name": "pagado",
           "sqlType": "boolean",
           "tsType": "boolean",
-          "nullable": true,
+          "nullable": false,
           "isPrimaryKey": false,
           "isReadonly": false,
           "isRequired": false,
@@ -47663,7 +47967,7 @@ var init_recibo_proveedor = __esm({
           "name": "vencido",
           "sqlType": "boolean",
           "tsType": "boolean",
-          "nullable": true,
+          "nullable": false,
           "isPrimaryKey": false,
           "isReadonly": false,
           "isRequired": false,
@@ -47734,12 +48038,12 @@ var init_recibo_proveedor = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -48079,12 +48383,12 @@ var init_regularizacion_impuesto = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -48251,7 +48555,7 @@ var init_retencion = __esm({
           "isPrimaryKey": false,
           "isReadonly": false,
           "isRequired": false,
-          "label": "Cuenta retenciones ventas",
+          "label": "Subcuenta de retenciones para ventas",
           "maxLength": 15,
           "description": "Subcuenta contable de la retenci\xF3n en ventas (cliente).",
           "widget": "subcuenta",
@@ -48332,6 +48636,62 @@ var init_retencion = __esm({
         },
         {
           "type": "hasMany",
+          "targetModel": "linea_albaran_cliente",
+          "targetTable": "lineasalbaranescli",
+          "localColumn": "codretencion",
+          "remoteColumn": "codretencion"
+        },
+        {
+          "type": "hasMany",
+          "targetModel": "linea_albaran_proveedor",
+          "targetTable": "lineasalbaranesprov",
+          "localColumn": "codretencion",
+          "remoteColumn": "codretencion"
+        },
+        {
+          "type": "hasMany",
+          "targetModel": "linea_factura_cliente",
+          "targetTable": "lineasfacturascli",
+          "localColumn": "codretencion",
+          "remoteColumn": "codretencion"
+        },
+        {
+          "type": "hasMany",
+          "targetModel": "linea_factura_proveedor",
+          "targetTable": "lineasfacturasprov",
+          "localColumn": "codretencion",
+          "remoteColumn": "codretencion"
+        },
+        {
+          "type": "hasMany",
+          "targetModel": "linea_pedido_cliente",
+          "targetTable": "lineaspedidoscli",
+          "localColumn": "codretencion",
+          "remoteColumn": "codretencion"
+        },
+        {
+          "type": "hasMany",
+          "targetModel": "linea_pedido_proveedor",
+          "targetTable": "lineaspedidosprov",
+          "localColumn": "codretencion",
+          "remoteColumn": "codretencion"
+        },
+        {
+          "type": "hasMany",
+          "targetModel": "linea_presupuesto_cliente",
+          "targetTable": "lineaspresupuestoscli",
+          "localColumn": "codretencion",
+          "remoteColumn": "codretencion"
+        },
+        {
+          "type": "hasMany",
+          "targetModel": "linea_presupuesto_proveedor",
+          "targetTable": "lineaspresupuestosprov",
+          "localColumn": "codretencion",
+          "remoteColumn": "codretencion"
+        },
+        {
+          "type": "hasMany",
           "targetModel": "proveedor",
           "targetTable": "proveedores",
           "localColumn": "codretencion",
@@ -48346,12 +48706,12 @@ var init_retencion = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -48459,12 +48819,12 @@ var init_role = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -48664,12 +49024,12 @@ var init_role_access = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -48787,12 +49147,12 @@ var init_role_user = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -49086,12 +49446,12 @@ var init_secuencia_documento = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -49349,12 +49709,12 @@ var init_serie = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -49424,12 +49784,12 @@ var init_settings = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -49718,12 +50078,12 @@ var init_stock = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -50020,12 +50380,12 @@ var init_subcuenta = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -50233,12 +50593,12 @@ var init_tarifa = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       },
@@ -50884,12 +51244,12 @@ var init_user = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -51232,12 +51592,12 @@ var init_variante = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
@@ -51259,6 +51619,25 @@ var init_work_event = __esm({
       "description": "Evento de trabajo as\xEDncrono encolado para que un worker lo procese (ej: creaci\xF3n de asiento).",
       "source": "core",
       "columns": [
+        {
+          "name": "attempts",
+          "sqlType": "integer",
+          "tsType": "number",
+          "nullable": true,
+          "isPrimaryKey": false,
+          "isReadonly": false,
+          "isRequired": false,
+          "label": "attempts",
+          "default": 0,
+          "description": "N\xFAmero de veces que se ha empezado a procesar el evento.",
+          "widget": "number",
+          "availability": [
+            {
+              "source": "core",
+              "since": "2026.95"
+            }
+          ]
+        },
         {
           "name": "creation_date",
           "sqlType": "timestamp",
@@ -51470,12 +51849,12 @@ var init_work_event = __esm({
         }
       ],
       "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
           "core": {
-            "latest": "2026.7",
-            "tags": 67
+            "latest": "2026.95",
+            "tags": 72
           }
         }
       }
