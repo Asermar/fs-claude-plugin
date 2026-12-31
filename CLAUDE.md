@@ -65,6 +65,11 @@ documentado (NeoRazorX/facturascripts#2051, 16-oct-2026). Lo que funcionó allí
   qué se ejecutó y qué no.
 - **Las decisiones discutibles, explicadas antes de que las pregunten**, y una línea para quien
   dependa del comportamiento que cambia.
+- **Ni la `version` de un `plugin.json` ni el changelog**: los sube el mantenedor al publicar.
+  Salvo la nuestra de #21, todas las subidas de versión de upstream las ha hecho él, y aquella,
+  `fs-dev` 1.10.3, chocó con su 1.10.4 en la publicación siguiente. La línea
+  «Actualiza la versión del subplugin…» de «Versiones, instalación y recarga» es para quien publica
+  upstream, no para un PR.
 - **Antes de abrirlo:** supervisor de codificación, revisión de seguridad del lenguaje, y
   `git merge-tree` contra el `upstream/main` del día.
 - **Al fusionarse**, upstream puede retocarlo: se compara lo fusionado con lo nuestro antes de pasar
