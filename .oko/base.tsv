@@ -25,7 +25,8 @@
 # compare versiones Claude Code, que es algo que no hemos medido.
 #
 # Al fusionar upstream, la línea de `version` de cada plugin.json dará conflicto: se resuelve
-# dejando la nuestra, subiéndola, y actualizando aquí la columna de upstream.
+# dejando la nuestra, sin subirla, y actualizando aquí la columna de upstream. La versión propia
+# (columna `nuestra` y `version` del plugin.json) la sube el publicador al publicar.
 #
 # plugin	upstream	nuestra
 fs-dev	1.19.4	2.11.3
