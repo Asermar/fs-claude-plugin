@@ -146,6 +146,25 @@ export const apiKeyMetadata: ModelMetadata = {
             ]
         },
         {
+            "name": "lastuseragent",
+            "sqlType": "character varying(255)",
+            "tsType": "string",
+            "nullable": true,
+            "isPrimaryKey": false,
+            "isReadonly": true,
+            "isRequired": false,
+            "label": "User agent",
+            "maxLength": 255,
+            "description": "User agent del cliente que usó la API key por última vez.",
+            "widget": "text",
+            "availability": [
+                {
+                    "source": "core",
+                    "since": "2026.8"
+                }
+            ]
+        },
+        {
             "name": "id",
             "sqlType": "serial",
             "tsType": "number",
@@ -215,12 +234,12 @@ export const apiKeyMetadata: ModelMetadata = {
         }
     ],
     "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
             "core": {
-                "latest": "2026.7",
-                "tags": 67
+                "latest": "2026.95",
+                "tags": 72
             }
         }
     }

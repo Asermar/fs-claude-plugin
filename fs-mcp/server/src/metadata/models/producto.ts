@@ -156,7 +156,7 @@ export const productoMetadata: ModelMetadata = {
             "isPrimaryKey": false,
             "isReadonly": false,
             "isRequired": false,
-            "label": "Cuenta retenciones ventas",
+            "label": "Subcuenta de retenciones para compras",
             "maxLength": 15,
             "description": "Subcuenta contable a usar para retenciones IRPF en compras.",
             "widget": "subcuenta",
@@ -584,12 +584,12 @@ export const productoMetadata: ModelMetadata = {
         }
     ],
     "generatedFrom": {
-        "generatedAt": "2026-10-07T17:38:31.723Z",
-        "facturascriptsCommit": "93a6a74ac",
+        "generatedAt": "2026-12-30T16:55:27.394Z",
+        "facturascriptsCommit": "06ae85003",
         "versions": {
             "core": {
-                "latest": "2026.7",
-                "tags": 67
+                "latest": "2026.95",
+                "tags": 72
             }
         }
     }
